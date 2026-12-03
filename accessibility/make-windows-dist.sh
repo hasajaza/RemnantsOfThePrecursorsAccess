@@ -2,7 +2,8 @@
 # Remnants of the Precursors Accessibility Mod - assemble the Windows 64-bit package.
 #
 # Run accessibility/build.sh first. Then give a 64-bit Windows Java runtime
-# (Java 11 or newer, with the java.desktop and jdk.management modules), either
+# (Java 11 or newer, with the java.desktop, jdk.accessibility and jdk.management
+# modules), either
 #   JRE_DIR=<folder containing bin/javaw.exe>
 # or
 #   JDK4PY_WHEEL=<jdk4py-...-win_amd64.whl>   (its jdk4py/java-runtime folder is used)
@@ -13,7 +14,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${OUT:-$ROOT/accessibility/out}"
-VERSION="${VERSION:-1.0}"
+VERSION="${VERSION:-1.0.1}"
 NAME="RemnantsAccessible-$VERSION-win64"
 DIST="$OUT/$NAME"
 
@@ -43,6 +44,9 @@ else
 fi
 [ -f "$DIST/jre/bin/javaw.exe" ] || { echo "Not a Windows Java runtime: $DIST/jre/bin/javaw.exe missing"; exit 1; }
 grep -q 'java.desktop' "$DIST/jre/release" || { echo "The Java runtime lacks java.desktop"; exit 1; }
+# jdk.accessibility holds the Java Access Bridge. Without it Java stops at startup
+# on computers where the bridge is turned on (JAWS does this).
+grep -q 'jdk.accessibility' "$DIST/jre/release" || { echo "The Java runtime lacks jdk.accessibility"; exit 1; }
 grep -q 'jdk.management' "$DIST/jre/release" || { echo "The Java runtime lacks jdk.management"; exit 1; }
 grep '^JAVA_VERSION' "$DIST/jre/release"
 

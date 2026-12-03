@@ -16,7 +16,9 @@ The results below are copied unchanged from the test runs of that build.
   without a crash.
 - Keyboard integration test (IntegrationTest.java) on Linux under a virtual
   display, and on Windows Server from a copy of this package, with its
-  Java runtime, UniversalSpeech.dll and nvdaControllerClient.dll. The test
+  Java runtime, UniversalSpeech.dll and nvdaControllerClient.dll. On
+  Windows the Java Access Bridge is turned on first (assistive_technologies
+  in .accessibility.properties), as JAWS does on players' computers. The test
   starts the real game and only presses keys (java.awt.Robot). Every
   announcement goes through the speech manager; the test reads it and
   checks it. It covers:
