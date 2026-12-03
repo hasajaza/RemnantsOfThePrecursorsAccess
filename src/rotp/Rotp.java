@@ -191,12 +191,43 @@ public class Rotp {
         String execStr = exeFile.exists() ? exeFileName : actualAlloc < 0 ? "java -jar "+jarFileName : "java -Xmx"+actualAlloc+"m -jar "+jarFileName+" arg1";
 
         try {
-            Runtime.getRuntime().exec(execStr);
+            if (exeFile.exists())
+                Runtime.getRuntime().exec(execStr);
+            else
+                Runtime.getRuntime().exec(javaCommand(actualAlloc < 0 ? null : "-Xmx"+actualAlloc+"m", actualAlloc < 0 ? null : "arg1"));
             System.exit(0);
         } catch (IOException ex) {
             System.err.println("Error attempting restart: ");
             ex.printStackTrace();
         }            
+    }
+    /**
+     * Accessibility mod: relaunch with the Java runtime that is running now
+     * (the bundled JRE of the accessible distribution, not whatever "java"
+     * is on the PATH) and keep java.library.path and the mod's settings so
+     * UniversalSpeech.dll is still found after the restart.
+     */
+    private static String[] javaCommand(String xmx, String arg) {
+        java.util.List<String> cmd = new java.util.ArrayList<>();
+        String javaHome = System.getProperty("java.home");
+        File java = new File(javaHome, "bin" + File.separator + "java");
+        File javaExe = new File(javaHome, "bin" + File.separator + "java.exe");
+        cmd.add(java.exists() || javaExe.exists() ? java.getPath() : "java");
+        if (xmx != null)
+            cmd.add(xmx);
+        String libPath = System.getProperty("java.library.path");
+        if (libPath != null && !libPath.isEmpty())
+            cmd.add("-Djava.library.path=" + libPath);
+        for (String key : new String[] { "rotp.access.debug" }) {
+            String v = System.getProperty(key);
+            if (v != null)
+                cmd.add("-D" + key + "=" + v);
+        }
+        cmd.add("-jar");
+        cmd.add(new File(jarPath(), jarFileName).getPath());
+        if (arg != null && !arg.isEmpty())
+            cmd.add(arg);
+        return cmd.toArray(new String[0]);
     }
     public static void restartFromLowMemory() {
         restartWithMoreMemory(frame, true);
@@ -233,7 +264,7 @@ public class Rotp {
             String argString = reload ? " reload" : " arg1";
             String execStr  = "java -Xmx"+actualAlloc+"m -jar "+jarFileName+argString;
             System.out.println("Only "+(int) allocMb+"Mb memory allocated by OS. Restarting game with command: "+execStr);
-            Runtime.getRuntime().exec(execStr);
+            Runtime.getRuntime().exec(javaCommand("-Xmx"+actualAlloc+"m", argString.trim()));
             System.exit(0);
             return true;
         } catch (IOException ex) {

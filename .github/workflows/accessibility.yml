@@ -1,0 +1,75 @@
+name: Accessibility mod build and tests
+
+on:
+  push:
+    branches: [ 'claude/**', 'main', 'master' ]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Build, unit tests, keyboard integration test (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Xvfb and MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y xvfb gcc-mingw-w64-x86-64
+      - name: Build Remnants.jar and run unit tests
+        run: bash accessibility/build.sh
+      - name: Rebuild UniversalSpeech.dll from source and check its JNI exports
+        run: mkdir -p "$RUNNER_TEMP/us" && bash accessibility/native/build-universalspeech.sh "$RUNNER_TEMP/us"
+      - name: Keyboard integration test under Xvfb (plays 20 turns)
+        working-directory: accessibility/out
+        run: >
+          xvfb-run -a -s "-screen 0 1280x1024x24"
+          java -Drotp.access.debug=true -Xmx2g -cp test-classes:Remnants.jar
+          rotp.ui.access.IntegrationTest 20 integration-test-report-linux.txt
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-linux
+          path: |
+            accessibility/out/unit-test-report.txt
+            accessibility/out/integration-test-report-linux.txt
+
+  windows:
+    name: Windows package, Universal Speech load test, integration test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Remnants.jar and run unit tests (loads the real UniversalSpeech.dll)
+        run: bash accessibility/build.sh
+      - name: Make a Java runtime with jlink
+        run: >
+          jlink --add-modules java.se,jdk.management,jdk.unsupported,jdk.crypto.ec,jdk.localedata,jdk.zipfs
+          --strip-debug --no-header-files --no-man-pages --output accessibility/out/jre
+      - name: Assemble the Windows package
+        run: JRE_DIR=accessibility/out/jre NO_ZIP=1 bash accessibility/make-windows-dist.sh
+      - name: Integration test with the packaged Java runtime and speech libraries
+        continue-on-error: true
+        working-directory: accessibility/out/RemnantsAccessible-1.0-win64
+        shell: cmd
+        run: >
+          jre\bin\java.exe -Djava.library.path=. -Drotp.access.debug=true -Xmx2g
+          -cp "Remnants.jar;..\test-classes" rotp.ui.access.IntegrationTest 10 ..\integration-test-report-windows.txt
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-windows
+          path: |
+            accessibility/out/unit-test-report.txt
+            accessibility/out/integration-test-report-windows.txt

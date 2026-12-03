@@ -1,0 +1,182 @@
+Remnants of the Precursors Accessibility Mod
+Keyboard reference
+
+Every key below can be changed. Press Control F1 in the game and choose
+the key bindings, or edit accessibility.ini with Notepad.
+On any screen, F1 lists the commands for that screen and F6 reads the
+actions available right now. You never need the mouse.
+
+
+GLOBAL COMMANDS (every screen)
+
+F1            Accessibility help: all commands for the current screen
+F2            Read the current screen again
+F3            Repeat the last announcement
+F4            Stop speech
+F5            Game status: year, turn, colonies, population, production,
+              treasury, research, fleets, wars, alerts
+F6            Actions available on this screen
+F7            Current selection
+F8            Details of the current selection
+Control F1    Accessibility settings and key bindings
+Control F2    Speech history: the last 100 announcements
+Control F3    Change verbosity: low, normal, high
+Control F4    Turn accessibility speech off or on
+Control F5    Read the last turn summary again
+
+
+LISTS, MENUS AND DIALOGS
+
+Up, Down      Previous and next item
+Home, End     First and last item
+Left, Right   Change the value of the current item (sliders, options,
+              numbers of ships, troops, spending)
+Enter         Activate the current item or open its action menu
+Space         Toggle the current item, for example a spending lock
+Escape        Close the menu or go back
+Page Up,
+Page Down     Previous and next list, filter or tab
+Letters       Jump to the next item starting with that letter
+              (in accessibility menus)
+Text fields   Typing replaces the text that is read first; Backspace
+              edits it instead. Enter accepts, Escape cancels.
+Yes or no     Questions are two-item menus: "Yes, confirm" and
+              "No, cancel". Escape also cancels.
+
+
+MAIN MENU AND NEW GAME
+
+Up, Down and Enter choose Continue, New Game, Load, Save, Settings,
+Manual, Exit. The game's letter keys also work: C continue, N new game,
+L load, S save, T settings, E exit.
+Race selection: Left and Right change race and colour; Enter on the
+leader or home world name lets you type a new name.
+Galaxy setup: Left and Right change galaxy size and shape, difficulty
+and number of opponents. Start game asks for confirmation.
+
+
+GALAXY MAP
+
+Page Up, Page Down  Change list. Lists: all systems, your colonies,
+                    colonization targets, unexplored, uncolonized,
+                    enemy colonies, allied colonies, other alien
+                    colonies, your fleets, alien fleets, alerts
+Up, Down            Move through the list; the selection is also
+                    selected on the map
+Enter               Action menu for the system or fleet: colony
+                    spending, ship building, send fleets here, troop
+                    transports, rally points, fleet orders
+F8                  Full details: ownership, planet, environment,
+                    resources, population, fleets, distance, range,
+                    coordinates
+Control arrows      Move the grid cursor across the map; each sector
+                    lists the systems in it
+Control Home        Grid cursor to your capital
+Control Shift F     Find a system by name
+Control Shift C     Summary of your colonies
+Control Shift R     Research summary
+Control Shift L     Summary of your fleets
+Control Shift E     Known empires and diplomatic relations
+N                   End the turn (game key)
+C, S, F, D, R, T    Colonies, systems, fleets, ship design, races and
+                    diplomacy, technology screens (game keys)
+G or Escape         Game menu: save, load, settings (game keys)
+
+Advisor messages and other prompts on the map are read automatically.
+Up and Down move through their choices and Enter chooses. The game's own
+letter keys for those prompts also work.
+
+Fleet orders: Left and Right choose how many ships of each design to
+send. "Choose destination" lists the systems in range, nearest first,
+with travel time. Fleets leave when the turn ends.
+
+
+COLONIES (C)
+
+A list of your colonies with population, factories, production and the
+ship being built. Enter opens the colony menu: spending sliders for
+ships, defence, industry, ecology and research (Left and Right change
+them, Space locks them), ship design to build, build limit, missile
+base target, colony overview. Escape returns to the map.
+
+
+SYSTEMS (S)
+
+Page Up and Page Down switch between explored systems, colonization
+targets and alien colonies. Enter on your own system opens its colony
+menu; on other systems it reads the full details.
+
+
+FLEETS (F)
+
+A list of your fleets. Enter opens the fleet orders.
+
+
+SHIP DESIGN (D)
+
+Six design slots. Enter on a design: details, rename, scrap (with
+confirmation and the refund). Enter on an empty slot opens the design
+editor: hull size, engine, maneuver, armor, shield, computer, ECM, four
+weapon banks with their counts, three specials. Left and Right change
+each part; the first item reads space used, cost, speed and hit points.
+The weapon count tells you how many more fit. "Create design" asks for
+a name.
+
+
+RACES AND DIPLOMACY (R)
+
+Your empire first (Enter: internal security spending), then every empire
+you have met with treaty, relations, trade and spies. Enter on an empire:
+request a diplomatic audience, recall or reinstate your diplomat, spy
+mission (hide, espionage, sabotage), spy spending, maximum spies. F8
+compares fleet strength, population, technology, planets, production and
+power from your latest intelligence.
+
+
+TECHNOLOGY (T)
+
+Up and Down move through the six research categories. Left and Right
+change the share of research, Space locks a category, the equals key
+spreads research evenly. Enter on a category lists its technologies so
+you can choose what to research. F8 describes the selected technology.
+
+
+TURN EVENTS
+
+These screens are read automatically when they appear.
+New technology: choose the next research with Up, Down and Enter.
+Discoveries, stolen technology and news: read, then Enter continues.
+Diplomatic messages: Up and Down read the replies, Enter answers, keys
+1 to 6 answer directly.
+Galactic council: votes and the ruling, with confirmation before you
+accept or reject.
+Colonization: you can rename the new colony before founding it.
+Ground battles and sabotage results are described as they happen.
+
+
+SPACE COMBAT
+
+The battle is a grid of 10 columns and 8 rows.
+Arrow keys        Move the cursor and read the cell
+Enter             Actions possible on the cursor cell (move, fire,
+                  missiles, special devices), next ship, automatic
+                  combat, retreat all
+Tab, Shift Tab    Next and previous ship or planet
+Control Home      Cursor to the ship whose turn it is
+Control Shift B   All forces and their positions
+1 to 8            Perform action 1 to 8 on the cursor cell
+N                 End this ship's turn
+Escape            Resolve the rest of the battle automatically, after
+                  confirmation. After the battle, Escape or Enter leaves.
+Damage, destroyed ships and retreats are announced after each action,
+and the result is summarised at the end.
+
+
+SCREEN READER NOTES
+
+JAWS: if a key does nothing, JAWS may be using it. Press Insert 3, then
+the key, to pass it to the game once.
+NVDA: all keys above reach the game.
+The game has no Windows controls for the screen reader to read, so its
+virtual or browse cursor shows nothing. All information is spoken by the
+accessibility mod.

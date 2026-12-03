@@ -344,6 +344,8 @@ public class IntegrationTest {
             t.check("test run without exception", false, e.toString());
             e.printStackTrace();
         }
+        t.results.add(0, "NOTE speech output used: " + rotp.ui.access.speech.SpeechManager.instance().engineDescription()
+                + "; Java " + System.getProperty("java.version") + ", " + System.getProperty("os.name"));
         t.check("no hidden internal errors", AccessibilityManager.errorCount() == 0, "count " + AccessibilityManager.errorCount());
         t.writeReport(report);
         System.out.println("Failures: " + t.failures);

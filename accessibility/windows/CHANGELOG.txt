@@ -1,0 +1,46 @@
+Remnants of the Precursors Accessibility Mod - changes
+
+Version 1.0, December 2026
+First release, based on Remnants of the Precursors 1.04.
+
+Speech
+- Speech through Universal Speech: JAWS, NVDA and the other screen readers
+  it supports, Windows SAPI voice when no screen reader runs, PowerShell
+  speech as a last fallback. Braille output where the screen reader
+  supports it.
+- Speech runs on its own thread and never blocks the game. Repeated
+  messages are spoken once, new messages interrupt old ones, F3 repeats,
+  F4 stops, Control F2 lists the last 100 announcements.
+- Three verbosity levels. Settings and key bindings in accessibility.ini
+  and in the in-game settings menu (Control F1).
+- If the speech library cannot be loaded the game still runs.
+
+Screens made accessible
+- Main menu, game settings, new game options, load and save game.
+- Race selection with leader and home world names, galaxy setup,
+  introduction.
+- Galaxy map: lists of systems and fleets with filters, search by name,
+  a grid cursor over the map, coordinates and distances, system and fleet
+  action menus, advisor messages and other map prompts.
+- Colony management: spending sliders, locks, ship building, build limits,
+  missile bases.
+- Fleet orders with ship selection, destinations in range and travel time;
+  troop transports; rally points.
+- Research: category allocation, locks, technology choice and details.
+- Management screens: colonies, systems, fleets, ship design (with a full
+  design editor), races and diplomacy (audiences, diplomats, spies,
+  internal security).
+- Turn events: technology choice and discoveries, diplomatic messages,
+  galactic council, news, colonization, ground battles, sabotage, game
+  over, error messages, the game's help pages.
+- Space combat as a text grid with cursor, action menus, stack cycling,
+  force list and battle reports.
+- Turn summary at the start of each turn.
+
+Game changes
+- No change to the rules. Small read-only or forwarding methods were added
+  to some game screens so the accessibility layer can use them; they are
+  marked "Accessibility mod" in the source.
+- When the game restarts itself with more memory it now uses the Java
+  runtime it is running on and keeps the speech library path, so the
+  bundled Java and the speech library keep working after the restart.

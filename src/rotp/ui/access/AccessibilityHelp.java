@@ -21,7 +21,7 @@ public final class AccessibilityHelp {
         "Galaxy map: N ends the turn",
         "Galaxy map: Control and Shift F1 opens the game's own visual help",
         "Galaxy map: F2 and F3 in the original game are replaced by the accessibility commands; use Page Up and Page Down to change lists instead",
-        "Galaxy map: G galaxy map, D ship design, F fleets, S systems, R races and diplomacy, C colonies, T technology",
+        "Galaxy map: C colonies, S systems, F fleets, D ship design, R races and diplomacy, T technology, G game menu",
         "Galaxy map: Escape opens the game menu with save, load and settings",
         "Main menu: C continue, N new game, L load, S save, T settings, E exit",
         "Ship combat: R retreat, A auto combat, D done, N next ship, W wait, S scan, M move, Space toggles the turn",
