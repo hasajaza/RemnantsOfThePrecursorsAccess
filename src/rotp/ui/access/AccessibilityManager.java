@@ -63,6 +63,7 @@ public final class AccessibilityManager {
     private String textPrompt;
     private Consumer<String> textDone;
     private Runnable textCancel;
+    private boolean textUntouched;
 
     // key capture mode (rebinding)
     private Consumer<KeyBinding> keyCapture;
@@ -72,6 +73,18 @@ public final class AccessibilityManager {
     private String lastTurnSummaryText = "";
 
     private AccessibilityManager() { }
+
+    /** Set with -Drotp.access.debug=true: print errors that the layer otherwise hides from the player. */
+    public static final boolean DEBUG = Boolean.getBoolean("rotp.access.debug");
+    private static int errorCount = 0;
+    public static int errorCount() { return errorCount; }
+    public static void report(Throwable t) {
+        errorCount++;
+        if (DEBUG) {
+            System.err.println("[accessibility] internal error: " + t);
+            t.printStackTrace();
+        }
+    }
 
     public AccessibilitySettings settings() { return settings; }
     public AccessScreen currentScreen()     { return currentScreen; }
@@ -90,6 +103,7 @@ public final class AccessibilityManager {
             instance.start(s, new GameScreens(), log, null);
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             System.err.println("Accessibility layer failed to start: " + t);
             t.printStackTrace();
         }
@@ -149,6 +163,7 @@ public final class AccessibilityManager {
             return resolver.resolve();
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             return null;
         }
     }
@@ -190,6 +205,7 @@ public final class AccessibilityManager {
             }
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             // never let the accessibility layer break the game
         }
     }
@@ -202,11 +218,12 @@ public final class AccessibilityManager {
             return rotp.model.game.GameSession.instance().performingTurn();
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             return false;
         }
     }
     private static void safe(Runnable r) {
-        try { r.run(); } catch (Throwable t) { }
+        try { r.run(); } catch (Throwable t) { AccessibilityManager.report(t); }
     }
 
     // ------------------------------------------------------------------
@@ -221,6 +238,7 @@ public final class AccessibilityManager {
             SpeechManager.instance().important("Ending turn. Processing.");
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             instance.turnSummary = null;
         }
     }
@@ -237,7 +255,7 @@ public final class AccessibilityManager {
                 if (instance.settings.turnSummary)
                     SpeechManager.instance().say(text, SpeechManager.LEVEL_LOW, false, true);
             }
-            catch (Throwable t) { }
+            catch (Throwable t) { AccessibilityManager.report(t); }
         });
     }
 
@@ -249,7 +267,16 @@ public final class AccessibilityManager {
         currentScreen = m;
         m.list().refresh();
         m.resetStateKey();
-        SpeechManager.instance().say(m.name() + ". " + m.summary());
+        SpeechManager.instance().say(joinSentence(m.name(), m.summary()));
+    }
+    /** "Title. text", without doubling the punctuation when the title already ends a sentence. */
+    static String joinSentence(String a, String b) {
+        if (a == null || a.isEmpty())
+            return b == null ? "" : b;
+        if (b == null || b.isEmpty())
+            return a;
+        char last = a.charAt(a.length()-1);
+        return (last == '.' || last == '?' || last == '!' || last == ':') ? a + " " + b : a + ". " + b;
     }
     public void closeMenu(AccessMenu m) { closeMenu(m, true); }
     public void closeMenu(AccessMenu m, boolean announce) {
@@ -261,7 +288,7 @@ public final class AccessibilityManager {
             s.resetStateKey();
             if (announce) {
                 if (s instanceof AccessMenu)
-                    SpeechManager.instance().say(s.name() + ". " + s.summary());
+                    SpeechManager.instance().say(joinSentence(s.name(), s.summary()));
                 else
                     SpeechManager.instance().say("Closed. " + s.selection());
             }
@@ -277,15 +304,20 @@ public final class AccessibilityManager {
         textBuffer = new StringBuilder(initial == null ? "" : initial);
         textDone = done;
         textCancel = cancel;
+        textUntouched = textBuffer.length() > 0;
         String cur = textBuffer.length() == 0 ? "empty" : textBuffer.toString();
         SpeechManager.instance().say(prompt + ". Edit field, current text " + cur
-                + ". Type the text, Backspace deletes, Enter accepts, Escape cancels.");
+                + (textUntouched ? ". Typing replaces it; Backspace edits it" : "")
+                + ". Enter accepts, Escape cancels.");
     }
     private boolean handleTextInputKey(KeyEvent e) {
         int id = e.getID();
         if (id == KeyEvent.KEY_TYPED) {
             char ch = e.getKeyChar();
             if (ch >= 32 && ch != 127 && !e.isControlDown() && !e.isAltDown()) {
+                if (textUntouched)
+                    textBuffer.setLength(0);
+                textUntouched = false;
                 textBuffer.append(ch);
                 SpeechManager.instance().say(ch == ' ' ? "space" : String.valueOf(ch));
             }
@@ -311,6 +343,7 @@ public final class AccessibilityManager {
                 return true;
             }
             case KeyEvent.VK_BACK_SPACE:
+                textUntouched = false;
                 if (textBuffer.length() > 0) {
                     char removed = textBuffer.charAt(textBuffer.length()-1);
                     textBuffer.setLength(textBuffer.length()-1);
@@ -406,12 +439,13 @@ public final class AccessibilityManager {
             if (s != null) {
                 final KeyEvent ev = e;
                 SwingUtilities.invokeLater(() -> {
-                    try { s.afterGameKey(ev); } catch (Throwable t) { }
+                    try { s.afterGameKey(ev); } catch (Throwable t) { AccessibilityManager.report(t); }
                 });
             }
             return false;
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             return false;
         }
     }
@@ -453,6 +487,7 @@ public final class AccessibilityManager {
                     used = s.handleCommand(c, e);
                 }
                 catch (Throwable t) {
+            AccessibilityManager.report(t);
                     SpeechManager.instance().say("That did not work.");
                     used = true;
                 }

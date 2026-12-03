@@ -86,6 +86,7 @@ public abstract class AccessScreen implements Base {
             k = stateKey();
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             k = null;
         }
         if (k == null && lastStateKey == null)
@@ -96,7 +97,7 @@ public abstract class AccessScreen implements Base {
         return true;
     }
     final void resetStateKey() {
-        try { lastStateKey = stateKey(); } catch (Throwable t) { lastStateKey = null; }
+        try { lastStateKey = stateKey(); } catch (Throwable t) { AccessibilityManager.report(t); lastStateKey = null; }
     }
     protected static SpeechManager speech()        { return SpeechManager.instance(); }
     protected static void speak(String s)          { SpeechManager.instance().say(s); }

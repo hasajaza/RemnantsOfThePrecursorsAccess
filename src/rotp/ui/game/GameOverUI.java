@@ -307,6 +307,9 @@ public final class GameOverUI extends FadeInPanel implements MouseListener, Mous
         
         return resultText;
     }
+    // Accessibility mod: the result text and the two buttons.
+    public String accessText()      { return gameOverText(); }
+    public void accessExit()        { advanceMode(); }
     private void advanceMode() {
         stopAmbience();
         RotPUI.instance().selectGamePanel();

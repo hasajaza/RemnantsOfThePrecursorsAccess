@@ -52,6 +52,7 @@ public class AccessList {
             newItems = source.get();
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             newItems = null;
         }
         items = newItems == null ? new ArrayList<>() : newItems;
@@ -134,8 +135,10 @@ public class AccessList {
             case NAV_LAST:  last();   return true;
             case NAV_ACTIVATE:
                 it = current();
-                if (it == null)
+                if (it == null) {
+                    SpeechManager.instance().say("Empty list.");
                     return true;
+                }
                 if (!it.enabled()) {
                     SpeechManager.instance().say(it.label() + " is not available now.");
                     return true;

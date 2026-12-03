@@ -39,7 +39,7 @@ public class AccessItem {
     public boolean canToggle()      { return toggle != null; }
     public boolean enabled() {
         try { return enabled == null || enabled.getAsBoolean(); }
-        catch (Throwable t) { return false; }
+        catch (Throwable t) { AccessibilityManager.report(t); return false; }
     }
     public String label() {
         try {
@@ -47,6 +47,7 @@ public class AccessItem {
             return s == null ? "" : s;
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             return "unavailable";
         }
     }
@@ -58,6 +59,7 @@ public class AccessItem {
             return s == null ? "" : s;
         }
         catch (Throwable t) {
+            AccessibilityManager.report(t);
             return "";
         }
     }

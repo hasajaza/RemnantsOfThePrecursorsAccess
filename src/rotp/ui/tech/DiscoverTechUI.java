@@ -113,6 +113,16 @@ public class DiscoverTechUI extends FadeInPanel implements MouseListener, MouseM
     public DiscoverTechUI() {
         init();
     }
+    // Accessibility mod: read-only state for the speech layer.
+    public static final int ACCESS_SHOW_TECH = MODE_SHOW_TECH;
+    public static final int ACCESS_FRAME_EMPIRE = MODE_FRAME_EMPIRE;
+    public static final int ACCESS_REALLOCATE = MODE_REALLOCATE;
+    public static final int ACCESS_COMPLETED = MODE_COMPLETED;
+    public int accessMode()                 { return mode; }
+    public String accessTitle()             { return title; }
+    public Tech accessTech()                { return tech; }
+    public boolean accessFinished()         { return finished; }
+    public Empire accessFrameEmpire(int i)  { return i == 1 ? frameEmpire1 : frameEmpire2; }
     private void init() {
         addMouseListener(this);
         addMouseMotionListener(this);

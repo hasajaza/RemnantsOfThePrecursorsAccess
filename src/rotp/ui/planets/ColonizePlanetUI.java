@@ -392,6 +392,12 @@ public class ColonizePlanetUI extends FadeInPanel implements MouseListener, Mous
         else     
             claimingJingle = playAudioClip("ColonizeNormalAmbience");
     }
+    // Accessibility mod: colony naming from the keyboard layer.
+    public String accessMode()          { return exited ? "DONE" : displayMode.name(); }
+    public StarSystem accessSystem()    { return system; }
+    public String accessName()          { return nameField.getText(); }
+    public void accessName(String s)    { nameField.setText(s); }
+    public void accessFinish()          { if (!exited) finish(); }
     public void advanceMode() {
         if (stillFading())
             return;

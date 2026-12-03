@@ -1044,6 +1044,8 @@ public final class GalacticCouncilUI extends FadeInPanel implements MouseListene
         g.fillRect(0, 0, w, h);
         g.dispose();
     }
+    // Accessibility mod: which message is shown (ANNOUNCE, SHOW_VOTE_RESULT, ASK_PLAYER_VOTE, NO_WINNER, ACCEPT_RULING, SUMMARY).
+    public String accessDisplayMode() { return showVoterSummary ? "SUMMARY" : displayMode.name(); }
     private void advanceScreen() {
         if (stillFading())
             return;

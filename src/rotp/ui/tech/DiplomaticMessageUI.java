@@ -156,6 +156,13 @@ public class DiplomaticMessageUI extends FadeInPanel implements MouseListener, M
         if (flagPole == null)
             flagPole = currentFrame("FlagPole");
     }
+    // Accessibility mod: read-only state for the speech layer.
+    public Empire accessEmpire()            { return diplomatEmpire; }
+    public DiplomaticMessage accessMessage() { return message; }
+    public String accessRemark()            { return messageRemark; }
+    public String accessRemarkDetail()      { return messageRemarkDetail; }
+    public boolean accessExited()           { return exited; }
+    public boolean accessWaiting()          { return stillFading() || waitingOnMessage(); }
     private void clearSelections() {
         for (Rectangle r: selectBoxes)
             r.setBounds(0,0,0,0);

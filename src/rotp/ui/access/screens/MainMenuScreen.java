@@ -19,7 +19,7 @@ public class MainMenuScreen extends AccessScreen {
 
     public MainMenuScreen(GameUI ui) {
         this.ui = ui;
-        list = new AccessList("Main menu", this::items);
+        list = new AccessList("", this::items);
     }
     @Override
     public String name() { return "Main menu"; }

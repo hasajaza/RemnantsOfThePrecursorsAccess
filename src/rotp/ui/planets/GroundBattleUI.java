@@ -544,6 +544,16 @@ public class GroundBattleUI extends BasePanel implements MouseListener {
     private boolean battleInProgress() {
         return colony.defense().troops() > 0 && transport.size() > 0;
     }
+    // Accessibility mod: read-only battle state for the speech layer.
+    public String accessTitle()         { return title; }
+    public String accessSubtitle()      { return subtitle; }
+    public String accessPhase()         { return exited ? "done" : landing() ? "landing" : battleInProgress() ? "battle" : "result"; }
+    public Empire accessAttacker()      { return attackerEmp; }
+    public Empire accessDefender()      { return defenderEmp; }
+    public int accessAttackers()        { return transport == null ? 0 : transport.size(); }
+    public int accessDefenders()        { return colony == null ? 0 : colony.defense().troops(); }
+    public String accessAttackerArmor() { return transport == null ? "" : text("INVASION_TROOP_ARMOR_DESC", transport.armorDesc(), transport.battleSuitDesc()); }
+    public String accessDefenderArmor() { return colony == null ? "" : text("INVASION_TROOP_ARMOR_DESC", colony.defense().armorDesc(), colony.defense().battleSuitDesc()); }
     private void advanceScreen() {
         if (landing()) {
             if (shipLanding != null)

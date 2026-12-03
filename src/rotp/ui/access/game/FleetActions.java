@@ -65,7 +65,8 @@ public final class FleetActions {
     }
 
     public static void openFleetMenu(GalaxyMapAccessibility map, ShipFleet fl) {
-        map.selectOnMap(fl);
+        if (map != null)
+            map.selectOnMap(fl);
         final Selection sel = new Selection(fl);
         AccessMenu m = new AccessMenu("Fleet orders", () -> {
             List<AccessItem> items = new ArrayList<>();

@@ -1711,6 +1711,55 @@ public class ShipBattleUI extends FadeInPanel implements Base, MouseListener, Mo
         }
         paintCellImmediately(mouseGridX, mouseGridY);
     }
+    // Accessibility mod: keyboard grid cursor, action list and state for the speech layer.
+    public static int accessGridWidth()           { return GRID_COUNT_X; }
+    public static int accessGridHeight()          { return GRID_COUNT_Y; }
+    public ShipCombatManager accessManager()      { return mgr; }
+    public boolean accessResultShown()            { return mode == Display.RESULT; }
+    public boolean accessExited()                 { return exited; }
+    public int accessCursorX()                    { return mouseGridX; }
+    public int accessCursorY()                    { return mouseGridY; }
+    public void accessCursor(int x, int y) {
+        mouseGridX = max(0, min(GRID_COUNT_X-1, x));
+        mouseGridY = max(0, min(GRID_COUNT_Y-1, y));
+        hoverBox = currentGrid = combatGrids[mouseGridX][mouseGridY];
+        newTargetGridCell();
+        accessRefresh();
+        repaint();
+    }
+    /** Paint once off screen so the action buttons for the cursor cell are built, as the painted overlay does. */
+    public void accessRefresh() {
+        int w = getWidth();
+        int h = getHeight();
+        if ((w <= 0) || (h <= 0) || (currentGrid == null))
+            return;
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics g = img.getGraphics();
+        try { paintComponent(g); }
+        finally { g.dispose(); }
+    }
+    public List<String> accessActions() {
+        List<String> out = new ArrayList<>();
+        for (ShipActionButton b: new ArrayList<>(shipActionButtons)) {
+            String lbl = b.label();
+            String hov = b.hoverLabel();
+            out.add(b.canUse() ? lbl : lbl + ", not possible: " + hov);
+        }
+        return out;
+    }
+    public boolean accessActionUsable(int i) {
+        return (i >= 1) && (i <= shipActionButtons.size()) && shipActionButtons.get(i-1).canUse();
+    }
+    public void accessAction(int i)               { clickActionButton(i, false); }
+    public void accessAutoResolve()               { autoResolve(); }
+    public void accessRetreatAll()                { retreatAllPlayerShips(true); }
+    public void accessNextStack()                 { nextStack(); }
+    public void accessFinish() {
+        if (mgr.combatIsFinished())
+            finishAndResume();
+        else
+            finish();
+    }
     public void showResult() {
         mode = Display.RESULT;
         repaint();

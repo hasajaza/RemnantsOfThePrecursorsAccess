@@ -162,6 +162,14 @@ public class GNNUI extends FadeInPanel implements Base, MouseListener, MouseMoti
             drawShadowedString(g, line, 1, x1, y1, Color.black, c0);
         }
     }
+    // Accessibility mod: read-only state and the same action as a click.
+    public String accessMessage()          { return messageText; }
+    public List<Empire> accessEmpires()    { return empires; }
+    public boolean accessExited()          { return exited; }
+    public void accessContinue() {
+        frameCtr = Math.max(frameCtr, EVENT_FADE_IN_FRAME + NUM_EVENT_FADE_FRAMES);
+        advance();
+    }
     private void advance() {
         if (frameCtr < (EVENT_FADE_IN_FRAME + NUM_EVENT_FADE_FRAMES)) {
             frameCtr = EVENT_FADE_IN_FRAME + NUM_EVENT_FADE_FRAMES;

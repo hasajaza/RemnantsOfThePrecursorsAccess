@@ -122,6 +122,32 @@ public final class SabotageUI extends BasePanel implements MouseListener {
         repaintCount = 3;
         selectMapPanel();
     }
+    // Accessibility mod: mission state, target choice and texts for the speech layer.
+    public static final int ACCESS_REQUEST = REQUEST_MISSION;
+    public static final int ACCESS_ANIMATION = SHOW_ANIMATION;
+    public static final int ACCESS_RESULTS = SHOW_RESULTS;
+    public int accessState()                    { return exited ? 0 : currentState; }
+    public SabotageMission accessMission()      { return mission; }
+    public void accessSelectTarget(StarSystem s) { mapPane.selectTargetSystem(s); }
+    public void accessContinue()                { advanceToNextState(); }
+    public String accessPrompt() {
+        Empire pl = player();
+        boolean treatyBreak = pl.pactWith(mission.target().id) || pl.alliedWith(mission.target().id);
+        String prompt = treatyBreak ? text("SABOTAGE_WARNING") : text("SABOTAGE_PROMPT", systemToDisplay().name());
+        return mission.target().replaceTokens(prompt, "alien");
+    }
+    public String accessResult() {
+        if (mission.isNoAction())
+            return "";
+        if (mission.isDestroyFactories())
+            return text("SABOTAGE_FACTORIES_RESULT", mission.factoriesDestroyed());
+        else if (mission.isDestroyBases())
+            return text("SABOTAGE_BASES_RESULT", mission.missileBasesDestroyed());
+        else if (inRebellion)
+            return text("SABOTAGE_REBELS_REVOLT");
+        int pct = (int) (systemToDisplay().colony().rebellionPct()*100);
+        return text("SABOTAGE_REBELS_TOTAL", mission.rebelsIncited(), pct);
+    }
     public StarSystem systemToDisplay() {
         if (mapPane.clickedSprite() instanceof StarSystem)
             return (StarSystem) mapPane.clickedSprite();

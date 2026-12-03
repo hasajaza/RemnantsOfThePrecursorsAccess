@@ -35,6 +35,8 @@ public class ErrorUI extends BasePanel implements MouseListener, MouseMotionList
         addMouseListener(this);
         addMouseMotionListener(this);
     }
+    // Accessibility mod
+    public Throwable accessException() { return exception; }
     public void init(Throwable e) {
         exception = e;
         e.printStackTrace();

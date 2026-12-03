@@ -51,6 +51,8 @@ public class GameScreens implements AccessibilityManager.ScreenResolver {
             return get((StartOptionsUI) p, StartOptionsScreen::new);
         if (p instanceof GameSettingsUI)
             return get((GameSettingsUI) p, GameSettingsScreen::new);
+        if (p instanceof HelpUI)
+            return get((HelpUI) p, HelpScreen::new);
         if (p instanceof RaceIntroUI)
             return get(p, x -> new RaceIntroScreen());
         AccessScreen s = ExtraScreens.glass(this, p);

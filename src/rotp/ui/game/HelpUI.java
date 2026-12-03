@@ -55,6 +55,13 @@ public class HelpUI extends BasePanel implements MouseListener {
     public void clear() {
         specs.clear();
     }
+    // Accessibility mod: the help texts currently shown, in the order they were added.
+    public List<String> accessTexts() {
+        List<String> out = new ArrayList<>();
+        for (HelpSpec sp: specs)
+            out.add(sp.text);
+        return out;
+    }
     public HelpSpec addBrownHelpText(int x, int y, int w, int num, String text) {
         HelpSpec sp = addBlueHelpText(x,y,w,num,text);
         sp.backC = brownBackC;
