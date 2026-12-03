@@ -1,0 +1,12 @@
+Remnants of the Precursors 1.04 with a screen reader accessibility layer, for Windows 10 and 11 (64-bit).
+
+Download `RemnantsAccessible-1.0-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+
+- Speech through JAWS, NVDA and other screen readers via Universal Speech, with the Windows voice when no screen reader runs.
+- Every screen can be used from the keyboard: menus, new game setup, galaxy map, colonies, research, fleets, ship design, races and diplomacy, turn events, and space combat as a text grid.
+- F1 help, F2 screen, F3 repeat, F4 stop, F5 status, F6 actions, F7 selection, F8 details. All keys can be changed.
+- The game rules are unchanged.
+
+Testing: the package in this release was built by GitHub Actions. A copy was tested on Windows Server with its own Java runtime and speech libraries; the results are in `TEST-REPORT.txt` inside the zip. It has not yet been tested with JAWS or NVDA. Section 3 of the test report lists what to check.
+
+Licenses: the game code is GPL 3. The art and sound are CC BY-NC-ND 4.0, which allows sharing but not selling and not changing them. Universal Speech is MIT and the NVDA controller client is LGPL 2.1. The complete source code is inside the package.

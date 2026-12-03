@@ -1,0 +1,77 @@
+Remnants of the Precursors Accessibility Mod - test report
+
+This file is written by the GitHub Actions build that produced this package.
+The results below are copied unchanged from the test runs of that build.
+
+
+1. TESTS THAT WERE RUN (results follow in sections 4 to 7)
+
+- Unit tests (UnitTests.java), on Linux and on Windows Server: speech queue,
+  duplicate suppression, verbosity levels, repeat, stop, mute, recovery
+  after an engine error, non-blocking calls, speech history, settings file
+  save and load (including invalid values), key binding parsing and
+  conflicts, list navigation, and loading Universal Speech. On Windows the
+  real UniversalSpeech.dll is loaded through the Java binding and asked for
+  its engine list. On Linux the test checks that a missing DLL is reported
+  without a crash.
+- Keyboard integration test (IntegrationTest.java) on Linux under a virtual
+  display, and on Windows Server from a copy of this package, with its
+  Java runtime, UniversalSpeech.dll and nvdaControllerClient.dll. The test
+  starts the real game and only presses keys (java.awt.Robot). Every
+  announcement goes through the speech manager; the test reads it and
+  checks it. It covers:
+  - the main menu, accessibility help, F2, F3, F5, F6 and F8
+  - race and galaxy setup with typed names, and starting a game
+  - the introduction and the game's help overlay
+  - galaxy map lists, details, the grid cursor and summaries
+  - the system action menu and colony spending with the arrow keys
+  - accessibility settings and search
+  - the colonies, systems, fleets, races and ship design screens,
+    including creating a ship design
+  - then several turns ended with N, answering every screen that appears
+    with the keyboard: technology choice, discoveries, diplomacy, combat,
+    advisors
+- The 64-bit UniversalSpeech.dll is rebuilt from the Universal Speech
+  source on every build, and its Java (JNI) exports are checked.
+
+
+2. TESTS THAT COULD NOT BE RUN
+
+- JAWS and NVDA: neither screen reader was available on the build
+  machines, so the mod has NOT been tested with JAWS or NVDA.
+  Universal Speech's engine list shows they are supported. Whether speech
+  reaches them must be checked on your computer (section 3).
+- Audible speech: the build machines have no sound device. The tests check
+  the text sent to the speech output, not what is heard.
+- install.bat and uninstall.bat were not run on the build machines.
+- Long games: the automated runs cover the first turns of a game. Later
+  game events (large space battles, ground invasions, the galactic council,
+  the end of the game) are handled by code that was compiled and that
+  runs in the same way, but they may not have appeared in these short runs.
+  The "screens seen" lines below list what did appear.
+
+
+3. TO BE CHECKED BY THE USER WITH JAWS AND NVDA
+
+  1. Start "Remnants Accessible.bat" with NVDA running. You should hear
+     the startup message through NVDA, then "Main menu". F5 in the main
+     menu says "No game in progress".
+  2. Press F1, then End, then Up: the line "Speech output" should say
+     "Universal Speech, output: NVDA". Press Escape. Repeat with JAWS
+     running instead (start JAWS before the game).
+  3. Press keys quickly (Down several times): speech should be cut off by
+     each new item, not queued up.
+  4. F4 stops speech; F3 repeats.
+  5. With JAWS: check that F1 to F8 reach the game. If one does not, press
+     Insert 3 and then the key.
+  6. Braille: with a display connected, announcements should also appear
+     in braille.
+  7. Close the screen reader and start the game: the Windows voice should
+     speak.
+  8. Run install.bat, start the game from the desktop shortcut, save a
+     game, run uninstall.bat, and check that the save was copied to
+     Documents\Remnants Accessible saves.
+  9. Play a few turns, including a space battle and a diplomatic
+     audience, and report anything that is silent, wrong or unclear (use
+     "Remnants Accessible with log.bat" and send accessibility-run.log).
+

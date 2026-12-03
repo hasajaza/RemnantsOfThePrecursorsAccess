@@ -1,9 +1,15 @@
 name: Accessibility mod build and tests
 
+# A push of a tag named accessibility-v* also publishes the tested Windows
+# package as a release with that tag.
 on:
   push:
     branches: [ 'claude/**', 'main', 'master' ]
+    tags: [ 'accessibility-v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   linux:
@@ -28,22 +34,31 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x1024x24"
           java -Drotp.access.debug=true -Xmx2g -cp test-classes:Remnants.jar
           rotp.ui.access.IntegrationTest 20 integration-test-report-linux.txt
+      - name: Show reports
+        if: always()
+        working-directory: accessibility/out
+        run: |
+          mv unit-test-report.txt unit-test-report-linux.txt || true
+          cat unit-test-report-linux.txt integration-test-report-linux.txt || true
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: reports-linux
           path: |
-            accessibility/out/unit-test-report.txt
+            accessibility/out/unit-test-report-linux.txt
             accessibility/out/integration-test-report-linux.txt
 
   windows:
     name: Windows package, Universal Speech load test, integration test (Windows)
+    needs: linux
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
+    env:
+      PKG: RemnantsAccessible-1.0-win64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -51,25 +66,60 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Build Remnants.jar and run unit tests (loads the real UniversalSpeech.dll)
-        run: bash accessibility/build.sh
+        run: bash accessibility/build.sh && mv accessibility/out/unit-test-report.txt accessibility/out/unit-test-report-windows.txt
       - name: Make a Java runtime with jlink
         run: >
           jlink --add-modules java.se,jdk.management,jdk.unsupported,jdk.crypto.ec,jdk.localedata,jdk.zipfs
           --strip-debug --no-header-files --no-man-pages --output accessibility/out/jre
       - name: Assemble the Windows package
         run: JRE_DIR=accessibility/out/jre NO_ZIP=1 bash accessibility/make-windows-dist.sh
+      - name: Copy the package for testing (keeps the package free of test saves)
+        run: cp -r "accessibility/out/$PKG" accessibility/out/test-copy
       - name: Integration test with the packaged Java runtime and speech libraries
+        id: wintest
         continue-on-error: true
-        working-directory: accessibility/out/RemnantsAccessible-1.0-win64
+        working-directory: accessibility/out/test-copy
         shell: cmd
         run: >
           jre\bin\java.exe -Djava.library.path=. -Drotp.access.debug=true -Xmx2g
-          -cp "Remnants.jar;..\test-classes" rotp.ui.access.IntegrationTest 10 ..\integration-test-report-windows.txt
-      - name: Upload reports
+          -cp "Remnants.jar;..\test-classes" rotp.ui.access.IntegrationTest 15 ..\integration-test-report-windows.txt
+      - name: Show reports
         if: always()
-        uses: actions/upload-artifact@v4
+        working-directory: accessibility/out
+        run: cat unit-test-report-windows.txt integration-test-report-windows.txt || true
+      - uses: actions/download-artifact@v4
         with:
-          name: reports-windows
-          path: |
-            accessibility/out/unit-test-report.txt
-            accessibility/out/integration-test-report-windows.txt
+          name: reports-linux
+          path: accessibility/out/linux-reports
+      - name: Write TEST-REPORT.txt into the package
+        working-directory: accessibility/out
+        run: |
+          {
+            cat ../TEST-REPORT-header.txt
+            echo
+            echo "Build: commit $GITHUB_SHA, GitHub Actions run $GITHUB_RUN_ID, $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "Windows integration test step outcome: ${{ steps.wintest.outcome }}"
+            echo
+            echo "4. UNIT TESTS ON WINDOWS"; echo; cat unit-test-report-windows.txt; echo
+            echo "5. KEYBOARD INTEGRATION TEST ON WINDOWS (this package)"; echo; cat integration-test-report-windows.txt || echo "No report: the test did not finish."; echo
+            echo "6. UNIT TESTS ON LINUX"; echo; cat linux-reports/unit-test-report-linux.txt; echo
+            echo "7. KEYBOARD INTEGRATION TEST ON LINUX"; echo; cat linux-reports/integration-test-report-linux.txt
+          } > "$PKG/TEST-REPORT.txt"
+          sed -i 's/\r$//; s/$/\r/' "$PKG/TEST-REPORT.txt"
+      - name: Publish release
+        if: ${{ startsWith(github.ref, 'refs/tags/accessibility-v') }}
+        working-directory: accessibility/out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.wintest.outcome }}" != "success" ]; then
+            echo "The Windows integration test did not pass; not publishing."; exit 1
+          fi
+          7z a -tzip -mx=5 "$PKG.zip" "$PKG" > /dev/null
+          certutil -hashfile "$PKG.zip" SHA256 | sed -n 2p | tr -d ' \r' > "$PKG.zip.sha256"
+          echo "  $PKG.zip" >> "$PKG.zip.sha256"
+          cat "$PKG.zip.sha256"
+          gh release create "$GITHUB_REF_NAME" "$PKG.zip" "$PKG.zip.sha256" "$PKG/TEST-REPORT.txt" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Remnants of the Precursors Accessibility Mod 1.0" \
+            --notes-file ../RELEASE-NOTES.md
