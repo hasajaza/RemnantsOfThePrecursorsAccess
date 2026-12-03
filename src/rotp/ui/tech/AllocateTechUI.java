@@ -900,12 +900,12 @@ public class AllocateTechUI extends BasePanel implements MouseListener, MouseMot
         if (quintile > 1) 
             treeX = scaled((400*quintile)-600);
     }
-    private void equalize() {
+    public void equalize() {
         softClick();
         player().tech().equalizeAllocations();
         repaint();
     }
-    private void toggleOverflowSpending() {
+    public void toggleOverflowSpending() {
         softClick();
         player().toggleColonyExcessToResearch();
         totalPlanetaryResearch = player().totalPlanetaryResearch();
@@ -1014,6 +1014,14 @@ public class AllocateTechUI extends BasePanel implements MouseListener, MouseMot
         else if (click)
             misClick();
     }
+    // Accessibility mod: same effect as clicking a tech box in the research tree.
+    public void selectTechForResearch(int catNum, String techId) {
+        selectTechCategory(catNum);
+        player().tech().category(catNum).currentTech(tech(techId));
+        visualTree = null;
+        repaint();
+    }
+    public int selectedCategory()  { return selectedCategory; }
     private void dragTree(int x1, int y1) {
         int oldX = treeX;
         int oldY = treeY;

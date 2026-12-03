@@ -634,6 +634,13 @@ public class GameUI  extends BasePanel implements MouseListener, MouseMotionList
     private boolean canRestart()     { return !UserPreferences.displayMode().equals(startingDisplayMode) 
             || (UserPreferences.screenSizePct() != startingScale); }
 
+    // Accessibility mod: menu item availability, same rules as the painted menu.
+    public boolean accessCanContinue() { return canContinue(); }
+    public boolean accessCanSave()     { return canSaveGame(); }
+    public boolean accessCanRestart()  { return canRestart(); }
+    public boolean accessCanManual()   { return canOpenManual(); }
+    public void accessOpenManual()     { openManual(); }
+    public void accessSelectLanguage(int i) { selectLanguage(i); }
     private void rescaleMenuOptions() {
         restartText.rescale();
         continueText.rescale();

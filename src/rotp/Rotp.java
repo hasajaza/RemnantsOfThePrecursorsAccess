@@ -112,6 +112,8 @@ public class Rotp {
             GameSession.instance().loadSession("", loadSaveFile, false);        
 
         becomeVisible();
+        // Accessibility mod: speech output and keyboard access for blind players
+        rotp.ui.access.AccessibilityManager.startGame();
     }
     public static void becomeVisible() {   frame.setVisible(true); }
     public static boolean containsArg(String[] argList, String key) {

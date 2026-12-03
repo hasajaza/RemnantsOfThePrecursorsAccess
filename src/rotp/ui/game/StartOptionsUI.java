@@ -461,137 +461,137 @@ public class StartOptionsUI extends BasePanel implements MouseListener, MouseMot
         g.drawRoundRect(defaultBox.x, defaultBox.y, defaultBox.width, defaultBox.height, cnr, cnr);
         g.setStroke(prev);
     }
-    private String galaxyAgeStr() {
+    public String galaxyAgeStr() {
         String opt = text(newGameOptions().selectedGalaxyAge());
         return text("SETTINGS_GALAXY_AGE", opt)+"   ";
     }
-    private String starDensityStr() {
+    public String starDensityStr() {
         String opt = text(newGameOptions().selectedStarDensityOption());
         return text("SETTINGS_STAR_DENSITY", opt)+"   ";
     }
-    private String nebulaeStr() {
+    public String nebulaeStr() {
         String opt = text(newGameOptions().selectedNebulaeOption());
         return text("SETTINGS_NEBULAE", opt)+"   ";
     }
-    private String randomEventsStr() {
+    public String randomEventsStr() {
         String opt = text(newGameOptions().selectedRandomEventOption());
         return text("SETTINGS_RANDOM_EVENTS", opt)+"   ";
     }
-    private String planetQualityStr() {
+    public String planetQualityStr() {
         String opt = text(newGameOptions().selectedPlanetQualityOption());
         return text("SETTINGS_PLANET_QUALITY", opt)+"   ";
     }
-    private String terraformingStr() {
+    public String terraformingStr() {
         String opt = text(newGameOptions().selectedTerraformingOption());
         return text("SETTINGS_TERRAFORMING", opt)+"   ";
     }
-    private String colonizingStr() {
+    public String colonizingStr() {
         String opt = text(newGameOptions().selectedColonizingOption());
         return text("SETTINGS_COLONIZING", opt)+"   ";
     }
-    private String councilWinStr() {
+    public String councilWinStr() {
         String opt = text(newGameOptions().selectedCouncilWinOption());
         return text("SETTINGS_COUNCIL_WIN", opt)+"   ";
     }
-    private String randomizeAIStr() {
+    public String randomizeAIStr() {
         String opt = text(newGameOptions().selectedRandomizeAIOption());
         return text("SETTINGS_RANDOMIZE_AI", opt)+" ";
     }
-    private String autoplayStr() {
+    public String autoplayStr() {
         String opt = text(newGameOptions().selectedAutoplayOption());
         return text("SETTINGS_AUTOPLAY", opt)+" ";
     }
-    private String researchRateStr() {
+    public String researchRateStr() {
         String opt = text(newGameOptions().selectedResearchRate());
         return text("SETTINGS_RESEARCH_RATE", opt)+"   ";
     }
-    private String warpSpeedStr() {
+    public String warpSpeedStr() {
         String opt = text(newGameOptions().selectedWarpSpeedOption());
         return text("SETTINGS_WARP_SPEED", opt)+"   ";
     }
-    private String aiHostilityStr() {
+    public String aiHostilityStr() {
         String opt = text(newGameOptions().selectedAIHostilityOption());
         return text("SETTINGS_AI_HOSTILITY", opt)+"   ";
     }
-    private String fuelRangeStr() {
+    public String fuelRangeStr() {
         String opt = text(newGameOptions().selectedFuelRangeOption());
         return text("SETTINGS_FUEL_RANGE", opt)+"   ";
     }
-    private String techTradingStr() {
+    public String techTradingStr() {
         String opt = text(newGameOptions().selectedTechTradeOption());
         return text("SETTINGS_TECH_TRADING", opt)+"   ";
     }
-    private void toggleGalaxyAge() {
+    public void toggleGalaxyAge() {
         softClick();
         newGameOptions().selectedGalaxyAge(newGameOptions().nextGalaxyAge());
         galaxyAgeText.repaint(galaxyAgeStr());
     }
-    private void toggleStarDensity() {
+    public void toggleStarDensity() {
         softClick();
         newGameOptions().selectedStarDensityOption(newGameOptions().nextStarDensityOption());
         starDensityText.repaint(starDensityStr());
     }
-    private void toggleAIHostility() {
+    public void toggleAIHostility() {
         softClick();
         newGameOptions().selectedAIHostilityOption(newGameOptions().nextAIHostilityOption());
         aiHostilityText.repaint(aiHostilityStr());
     }
-    private void toggleNebulae(MouseEvent e) {
+    public void toggleNebulae(MouseEvent e) {
         softClick();
         newGameOptions().selectedNebulaeOption(newGameOptions().nextNebulaeOption());
         nebulaeText.repaint(nebulaeStr());
     }
-    private void toggleRandomEvents() {
+    public void toggleRandomEvents() {
         softClick();
         newGameOptions().selectedRandomEventOption(newGameOptions().nextRandomEventOption());
         randomEventsText.repaint(randomEventsStr());
     }
-    private void togglePlanetQuality() {
+    public void togglePlanetQuality() {
         softClick();
         newGameOptions().selectedPlanetQualityOption(newGameOptions().nextPlanetQualityOption());
         planetQualityText.repaint(planetQualityStr());
     }
-    private void toggleTerraforming() {
+    public void toggleTerraforming() {
         softClick();
         newGameOptions().selectedTerraformingOption(newGameOptions().nextTerraformingOption());
         terraformingText.repaint(terraformingStr());
     }
-    private void toggleColonizing() {
+    public void toggleColonizing() {
         softClick();
         newGameOptions().selectedColonizingOption(newGameOptions().nextColonizingOption());
         colonizingText.repaint(colonizingStr());
     }
-    private void toggleCouncilWin(MouseEvent e) {
+    public void toggleCouncilWin(MouseEvent e) {
         softClick();
         newGameOptions().selectedCouncilWinOption(newGameOptions().nextCouncilWinOption());
         councilWinText.repaint(councilWinStr());
     }
-    private void toggleRandomizeAI(MouseEvent e) {
+    public void toggleRandomizeAI(MouseEvent e) {
         softClick();
         newGameOptions().selectedRandomizeAIOption(newGameOptions().nextRandomizeAIOption());
         randomizeAIText.repaint(randomizeAIStr());
     }
-    private void toggleAutoplay(MouseEvent e) {
+    public void toggleAutoplay(MouseEvent e) {
         softClick();
         newGameOptions().selectedAutoplayOption(newGameOptions().nextAutoplayOption());
         autoplayText.repaint(autoplayStr());
     }
-    private void toggleResearchRate(MouseEvent e) {
+    public void toggleResearchRate(MouseEvent e) {
         softClick();
         newGameOptions().selectedResearchRate(newGameOptions().nextResearchRate());
         researchRateText.repaint(researchRateStr());
     }
-    private void toggleWarpSpeed(MouseEvent e) {
+    public void toggleWarpSpeed(MouseEvent e) {
         softClick();
         newGameOptions().selectedWarpSpeedOption(newGameOptions().nextWarpSpeedOption());
         warpSpeedText.repaint(warpSpeedStr());
     }
-    private void toggleFuelRange() {
+    public void toggleFuelRange() {
         softClick();
         newGameOptions().selectedFuelRangeOption(newGameOptions().nextFuelRangeOption());
         fuelRangeText.repaint(fuelRangeStr());
     }
-    private void toggleTechTrading(MouseEvent e) {
+    public void toggleTechTrading(MouseEvent e) {
         softClick();
         newGameOptions().selectedTechTradeOption(newGameOptions().nextTechTradeOption());
         techTradingText.repaint(techTradingStr());

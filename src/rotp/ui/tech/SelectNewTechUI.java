@@ -315,7 +315,10 @@ public class SelectNewTechUI extends BasePanel implements MouseListener, MouseMo
         else
             return max(widthRatio, heightRatio);
     }
-    private void selectTech(String id) {
+    // Accessibility mod: read access to the list shown on this screen.
+    public List<String> availableTechs()  { return availableTechs; }
+    public boolean finished()             { return finished; }
+    public void selectTech(String id) {
         if (id.isEmpty())
             return;
         Tech t = tech(id);

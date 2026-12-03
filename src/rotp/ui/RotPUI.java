@@ -240,6 +240,8 @@ public class RotPUI extends BasePanel implements ActionListener, KeyListener {
     public RaceIntroUI raceIntroUI()  { return raceIntroUI; }
     public AllocateTechUI techUI()    { return allocateTechUI; }
     public RacesUI racesUI()          { return racesUI; }
+    // Accessibility mod: read-only access to the panel currently shown.
+    public BasePanel selectedPanel()  { return selectedPanel; }
     @Override
     public int animationCount()     { return animationCount; }
     @Override

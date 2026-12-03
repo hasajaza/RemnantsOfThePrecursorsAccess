@@ -292,6 +292,8 @@ public final class GameSession implements Base, Serializable {
         if (performingTurn())
             return;
 
+        // Accessibility mod: remember the empire state for the turn summary
+        rotp.ui.access.AccessibilityManager.beforeNextTurn();
         performingTurn = true;
         nextTurnThread = new Thread(nextTurnProcess());
         nextTurnThread.start();
@@ -430,6 +432,8 @@ public final class GameSession implements Base, Serializable {
                 if (!session().status().inProgress())
                     RotPUI.instance().selectGameOverPanel();
                 performingTurn = false;
+                // Accessibility mod: announce the turn summary
+                rotp.ui.access.AccessibilityManager.afterNextTurn();
             }
         };
     }

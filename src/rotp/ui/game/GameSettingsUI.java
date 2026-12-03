@@ -386,19 +386,19 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
         g.drawRoundRect(defaultBox.x, defaultBox.y, defaultBox.width, defaultBox.height, cnr, cnr);
         g.setStroke(prev);
     }
-    private String texturesStr() {
+    public String texturesStr() {
         String opt = text(UserPreferences.texturesMode());
         return text("GAME_SETTINGS_TEXTURES", opt)+"   ";
     }
-    private String mouseStr() {
+    public String mouseStr() {
         String opt = text(UserPreferences.sensitivityMode());
         return text("GAME_SETTINGS_SENSITIVITY", opt)+"   ";
     }
-    private String autoColonizeStr() {
+    public String autoColonizeStr() {
         String val = UserPreferences.autoColonize()?  text("GAME_SETTINGS_AUTOCOLONIZE_YES"): text("GAME_SETTINGS_AUTOCOLONIZE_NO");
         return text("GAME_SETTINGS_AUTOCOLONIZE", val+"   ");
     }
-    private String soundsStr() {
+    public String soundsStr() {
         String val;
         if (SoundManager.current().disabled())
             val = text("GAME_SETTINGS_SOUNDS_DISABLED");
@@ -409,7 +409,7 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
         
         return text("GAME_SETTINGS_SOUNDS", val+"   ");
     }
-    private String musicStr() {
+    public String musicStr() {
         String val;
         if (SoundManager.current().playMusic())
             val = text("GAME_SETTINGS_MUSIC_ON", str(SoundManager.musicLevel()));
@@ -418,7 +418,7 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
         
         return text("GAME_SETTINGS_MUSIC", val+"   ");
     }
-    private String memoryStr() {
+    public String memoryStr() {
         String val;
         if (UserPreferences.showMemory())
             val = text("GAME_SETTINGS_MEMORY_YES");
@@ -427,19 +427,19 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
         
         return text("GAME_SETTINGS_MEMORY", val+"   ");
     }
-    private String displayModeStr() {
+    public String displayModeStr() {
         String opt = text(UserPreferences.displayMode());
         return text("GAME_SETTINGS_DISPLAY_MODE", opt)+"   ";
     }
-    private String graphicsStr() {
+    public String graphicsStr() {
         String opt = text(UserPreferences.graphicsMode());
         return text("GAME_SETTINGS_GRAPHICS", opt)+"   ";
     }
-    private String autoBombardStr() {
+    public String autoBombardStr() {
         String opt = text(UserPreferences.autoBombardMode());
         return text("GAME_SETTINGS_AUTOBOMBARD", opt)+"   ";
     }
-    private String backupTurnsStr() {
+    public String backupTurnsStr() {
         int turns = UserPreferences.backupTurns();
         String val;
         if (turns == 0)
@@ -449,58 +449,58 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
         
         return text("GAME_SETTINGS_BACKUP", val+"   ");
     }
-    private String saveDirStr() {
+    public String saveDirStr() {
         String saveDir = UserPreferences.saveDirStr();
         
         return text("GAME_SETTINGS_SAVEDIR", text(saveDir));
     }
-    private void toggleDisplayMode() {
+    public void toggleDisplayMode() {
         softClick();
         UserPreferences.toggleDisplayMode();
         displayModeText.repaint(displayModeStr());
     //    repaint();
     }
-    private void toggleTextures() {
+    public void toggleTextures() {
         softClick();
         UserPreferences.toggleTexturesMode();
         texturesText.repaint(texturesStr());
     }
-    private void toggleSensitivity() {
+    public void toggleSensitivity() {
         softClick();
         UserPreferences.toggleSensitivityMode();
         mouseText.repaint(mouseStr());
     }
-    private void toggleMemory() {
+    public void toggleMemory() {
         softClick();
         UserPreferences.toggleMemory();
         memoryText.repaint(memoryStr());
         repaint();
     }
-    private void scrollSounds(boolean up) {
+    public void scrollSounds(boolean up) {
         if (up)
             UserPreferences.increaseSoundLevel();
         else
             UserPreferences.decreaseSoundLevel();
         soundsText.repaint(soundsStr());
     }
-    private void toggleSounds() {
+    public void toggleSounds() {
         softClick();
         SoundManager.current().toggleSounds();
         soundsText.repaint(soundsStr());
     }
-    private void scrollMusic(boolean up) {
+    public void scrollMusic(boolean up) {
         if (up)
             UserPreferences.increaseMusicLevel();
         else
             UserPreferences.decreaseMusicLevel();
         musicText.repaint(musicStr());
     }
-    private void toggleMusic() {
+    public void toggleMusic() {
         softClick();
         SoundManager.current().toggleMusic();
         musicText.repaint(musicStr());
     }
-    private void scrollBackupTurns(boolean up) {
+    public void scrollBackupTurns(boolean up) {
         int turns = UserPreferences.backupTurns();
         if (up)
             UserPreferences.backupTurns(turns+1);
@@ -508,11 +508,11 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
             UserPreferences.backupTurns(turns-1);
         backupTurnsText.repaint(backupTurnsStr());
     }
-    private void toggleBackupTurns() {
+    public void toggleBackupTurns() {
         UserPreferences.toggleBackupTurns();
         backupTurnsText.repaint(backupTurnsStr());
     }
-    private void toggleSaveDir() {
+    public void toggleSaveDir() {
         final JFileChooser fc = new JFileChooser();
         fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         File saveDir = new File(UserPreferences.saveDirectoryPath());
@@ -525,17 +525,17 @@ public class GameSettingsUI extends BasePanel implements MouseListener, MouseMot
             repaint();
         }
     }
-    private void toggleAutoColonize() {
+    public void toggleAutoColonize() {
         softClick();
         UserPreferences.toggleAutoColonize();
         autoColonizeText.repaint(autoColonizeStr());
     }
-    private void toggleAutoBombard() {
+    public void toggleAutoBombard() {
         softClick();
         UserPreferences.toggleAutoBombard();
         autoBombardText.repaint(autoBombardStr());
     }
-    private void toggleGraphics(MouseEvent e) {
+    public void toggleGraphics(MouseEvent e) {
         softClick();
         UserPreferences.toggleGraphicsMode();
         graphicsText.repaint(graphicsStr());

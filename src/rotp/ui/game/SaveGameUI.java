@@ -274,6 +274,23 @@ public final class SaveGameUI extends BasePanel implements MouseListener, MouseW
         if (!fName.isEmpty())
             saveGame(fName);        
     }
+    // Accessibility mod: keyboard listing and saving. Entry 0 is the new-file entry.
+    public int accessFileCount()           { return saveFiles.size(); }
+    public String accessFileName(int i)    { return saveFiles.get(i); }
+    public String accessFileDate(int i)    { return saveDates.get(i); }
+    public long accessFileSize(int i)      { return saveSizes.get(i); }
+    public String accessNewFileName()      { return newFileField.getText(); }
+    public boolean accessSaving()          { return saving; }
+    public void accessSave(int index, String name) {
+        if ((name == null) || name.trim().isEmpty())
+            return;
+        selectIndex = index;
+        newFileField.setText(name.trim());
+        saveGame(concat(name.trim(), GameSession.SAVEFILE_EXTENSION));
+    }
+    public void accessSortByName()         { sortByFileName(); }
+    public void accessSortByDate()         { sortByDate(); }
+    public void accessSortBySize()         { sortBySize(); }
     private boolean canSelect()    { return selectIndex >= 0; }
     private String fullSelectedFileName() {
         String fileName = newFileField.getText().trim();

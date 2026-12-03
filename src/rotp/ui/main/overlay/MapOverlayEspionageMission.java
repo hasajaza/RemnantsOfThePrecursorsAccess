@@ -64,6 +64,9 @@ public class MapOverlayEspionageMission extends MapOverlay {
         for (int i=0;i<categorySprites.length;i++)
             categorySprites[i] = new TechCategorySprite(this,i);
     }
+    // Accessibility mod: read access for OverlayAccess.
+    public EspionageMission mission()  { return mission; }
+    public int empId()                 { return empId; }
     public boolean canSelect(int catNum) {
         return (mission.techChoice(TechCategory.id(catNum)) != null);
     }

@@ -83,6 +83,10 @@ public class MapOverlaySpies extends MapOverlay {
         for (Empire e: empires) 
             tabs.add(new EmpireTabSprite(this, e));
     }
+    // Accessibility mod: read access for OverlayAccess.
+    public Empire selectedEmpire()     { return selectedEmpire; }
+    public int selectedEmpireId()      { return selectedEmpire == null ? -1 : selectedEmpire.id; }
+    public int empireCount()           { return empires.size(); }
     public void selectEmpire(Empire e) {
         selectedEmpire = e;
         parent.repaint();

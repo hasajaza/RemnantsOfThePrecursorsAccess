@@ -309,6 +309,11 @@ public final class SetupRaceUI extends BasePanel implements MouseListener, Mouse
             repaint();
         }
     }
+    // Accessibility mod: set the names typed in the text fields from the keyboard layer.
+    public String accessLeaderName()            { return leaderName.getText(); }
+    public String accessHomeWorldName()         { return homeWorld.getText(); }
+    public void accessLeaderName(String s)      { leaderName.setText(s); newGameOptions().selectedLeaderName(s); repaint(); }
+    public void accessHomeWorldName(String s)   { homeWorld.setText(s); newGameOptions().selectedHomeWorldName(s); repaint(); }
     private void initTextField(JTextField value) {
         value.setBackground(GameUI.setupFrame());
         value.setBorder(newEmptyBorder(5,5,0,0));

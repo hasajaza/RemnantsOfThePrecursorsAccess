@@ -345,6 +345,23 @@ public final class LoadGameUI  extends BasePanel implements MouseListener, Mouse
             case KeyEvent.VK_C:    cancelLoad();      return;
         }
     }
+    // Accessibility mod: keyboard listing of the save files shown on this screen.
+    public int accessFileCount()           { return saveFiles.size(); }
+    public String accessFileName(int i)    { return saveFiles.get(i); }
+    public String accessFileDate(int i)    { return saveDates.get(i); }
+    public long accessFileSize(int i)      { return saveSizes.get(i); }
+    public boolean accessIsAutosave(int i) { return (i == 0) && hasAutosave; }
+    public boolean accessLoading()         { return loading; }
+    public boolean accessHasBackups()      { return hasBackupDir; }
+    public boolean accessShowingBackups()  { return showingBackups; }
+    public void accessToggleBackups()      { if (hasBackupDir) toggleSaveBackupListing(); }
+    public void accessSortByName()         { sortByFileName(); }
+    public void accessSortByDate()         { sortByDate(); }
+    public void accessSortBySize()         { sortBySize(); }
+    public void accessLoad(int i) {
+        selectedFile = accessIsAutosave(i) ? GameSession.RECENT_SAVEFILE : saveFiles.get(i)+GameSession.SAVEFILE_EXTENSION;
+        loadGame(selectedFile);
+    }
     private boolean canSelect()    { return selectIndex >= 0; }
     private boolean canLoad()      { return !selectedFile.isEmpty(); }
     public void loadRecentGame() {
