@@ -283,7 +283,38 @@ final class ManagementScreens {
         }
         static String securityLabel() {
             Empire p = pl();
+            if (!p.inRangeOfAnyEmpire())
+                return "set to " + Fmt.pct(p.requestedSecurityCostPct() * 2) + ", no effect and no cost until another empire is in range";
             return Math.round(p.totalInternalSecurityPct() * 100) + " percent, costs " + Fmt.pct(p.internalSecurityCostPct()) + " of production";
+        }
+        /** What adds to the chance of catching enemy spies, as SpyNetwork.overallSecurityAdj computes it. */
+        static String securityDetail() {
+            Empire p = pl();
+            String s = "Internal security makes enemy spies easier to catch, at your colonies' expense. Left and Right arrows change the spending, from 0 to 20 percent; the cost is half of that share of production. ";
+            s += "Your race's security bonus: " + Fmt.pct(p.internalSecurityAdj()) + ". ";
+            s += p.totalTradeTreaties() == 0 ? "You have no trade treaty, which adds 10 percent." : "Having no trade treaty would add 10 percent.";
+            return s;
+        }
+        /** Rebels in the player's colonies. */
+        static String rebellionReport() {
+            Empire p = pl();
+            List<String> parts = new ArrayList<>();
+            float rebelling = 0, total = 0;
+            for (StarSystem s : p.allColonizedSystems()) {
+                rotp.model.colony.Colony c = s.colony();
+                if (c == null)
+                    continue;
+                total += c.population();
+                if (c.inRebellion()) {
+                    rebelling += c.population();
+                    parts.add(StarSystemAccessibility.name(s) + " in rebellion, " + c.rebels() + " million rebels");
+                }
+                else if (c.rebels() > 0)
+                    parts.add(StarSystemAccessibility.name(s) + ", " + c.rebels() + " million rebels");
+            }
+            if (parts.isEmpty())
+                return "Rebellion: no rebels in your colonies";
+            return "Rebellion: " + Fmt.join(parts, "; ") + ". Population of rebelling colonies " + Fmt.integer(rebelling) + " of " + Fmt.integer(total) + " million";
         }
         static String spiesShort(Empire e) {
             EmpireView v = pl().viewForEmpire(e);
@@ -330,7 +361,9 @@ final class ManagementScreens {
                         if (old == p.internalSecurity()) g.misClick(); else g.softClick();
                         repaint();
                     })
-                    .detail(() -> "Internal security makes enemy spies easier to catch. Left and Right arrows change the spending."));
+                    .detail(RacesScreen::securityDetail));
+                items.add(AccessItem.of(RacesScreen::rebellionReport)
+                    .detail(() -> rebellionReport() + ". Enemy spies incite rebels. A colony rebels when they reach half its population and then produces nothing until troops sent from another colony defeat them."));
                 items.add(AccessItem.of(() -> "Strength overview").detail(() -> statusLine(p, p)));
                 items.add(AccessItem.of(() -> RacesInfo.leader(p)));
                 items.add(AccessItem.of(() -> "Total trade income " + Math.round(p.totalTradeIncome()) + " BC per year, " + Fmt.plural(p.totalTradeTreaties(), "trade treaty", "trade treaties")));

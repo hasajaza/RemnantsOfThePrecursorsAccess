@@ -72,18 +72,45 @@ public final class PlanetAccessibility {
         String r = result(c, Colony.SHIP);
         return "Ship yard building " + designName(c) + (r.isEmpty() ? "" : ", " + r) + ", build limit " + buildLimit(c);
     }
+    /**
+     * Rebels at the colony. Enemy spies incite rebels; when they reach half the
+     * population the colony rebels and produces nothing until troops from
+     * another colony defeat them (Colony.inciteRebels, Colony.production).
+     */
+    public static String rebellionLine(Colony c) {
+        int r = c.rebels();
+        if (c.inRebellion())
+            return "In rebellion, " + r + " million rebels, no production. Send troops from another colony to end it";
+        if (r > 0)
+            return r + " million rebels, the colony rebels if they reach half its population";
+        return "";
+    }
+    /** Reserve tax this colony pays, as Colony.colonyTaxPct computes it. Empty when the empire tax is 0. */
+    public static String colonyTaxLine(Colony c) {
+        if (c.empire().empireTaxLevel() == 0)
+            return "";
+        if (c.embargoed())
+            return "";
+        float pct = c.colonyTaxPct();
+        if (pct <= 0)
+            return "Pays no reserve tax: not fully developed, and only developed colonies are taxed";
+        return "Reserve tax " + Fmt.pct(pct) + " of production, " + Fmt.num(c.production() * pct) + " BC, half of it reaches the treasury";
+    }
     /** Summary of one of the player's colonies. */
     public static String colonyOverview(StarSystem s) {
         Colony c = s.colony();
         if (c == null)
             return "";
         List<String> p = new ArrayList<>();
-        if (c.inRebellion())
-            p.add("In rebellion");
+        String reb = rebellionLine(c);
+        if (!reb.isEmpty())
+            p.add(reb);
         if (c.quarantined())
             p.add("Quarantined");
         if (c.underSiege())
             p.add("Under siege");
+        if (c.embargoed())
+            p.add("Blockaded: pays no reserve tax and earns no trade income");
         p.add("Population " + Fmt.num(c.population()) + " of maximum " + Math.round(s.planet().currentSize()));
         try {
             p.add("Factories " + Math.round(c.industry().factories()) + " of " + c.industry().maxBuildableFactories());
@@ -93,6 +120,9 @@ public final class PlanetAccessibility {
         p.add("Missile bases " + c.defense().missileBases() + ", target " + c.defense().maxBases());
         p.add("Planetary shield " + c.defense().shieldLevel());
         p.add(shipyardStatus(c));
+        String tax = colonyTaxLine(c);
+        if (!tax.isEmpty())
+            p.add(tax);
         if (c.hasStargate())
             p.add("Has stargate");
         int incoming = 0;

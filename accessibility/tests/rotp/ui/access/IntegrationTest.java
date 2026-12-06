@@ -261,15 +261,33 @@ public class IntegrationTest {
                 d.press(KeyEvent.VK_RIGHT);
                 check("internal security raised", GameSession.instance().galaxy().player().internalSecurity() > before, null);
                 d.press(KeyEvent.VK_LEFT);
-                boolean incidents = false, trade = false, leader = false;
+                boolean incidents = false, trade = false, leader = false, rebellion = false;
                 for (int i=0;i<8;i++) {
                     s = d.press(KeyEvent.VK_DOWN);
                     incidents |= has(s, "Your diplomatic incidents");
                     trade |= has(s, "Total trade income");
                     leader |= has(s, "Leader ");
+                    rebellion |= has(s, "Rebellion: ");
                 }
                 check("own empire menu: leader, trade income, incidents", incidents && trade && leader, String.join(" | ", s));
+                check("own empire menu: rebellion report", rebellion, String.join(" | ", s));
                 d.press(KeyEvent.VK_ESCAPE);
+                // rebels and the colony's reserve tax in the colony overview
+                {
+                    rotp.model.empires.Empire me0 = GameSession.instance().galaxy().player();
+                    rotp.model.galaxy.StarSystem capSys = GameSession.instance().galaxy().system(me0.capitalSysId());
+                    rotp.model.colony.Colony cap = capSys.colony();
+                    int oldRebels = cap.rebels();
+                    cap.rebels(2);
+                    String ov = rotp.ui.access.game.PlanetAccessibility.colonyOverview(capSys);
+                    cap.rebels(oldRebels);
+                    check("colony overview reads rebels", ov.contains("2 million rebels"), ov);
+                    int oldTax = me0.empireTaxLevel();
+                    me0.incrementEmpireTaxLevel();
+                    String tax = rotp.ui.access.game.PlanetAccessibility.colonyTaxLine(cap);
+                    while (me0.empireTaxLevel() > oldTax && me0.decrementEmpireTaxLevel()) { }
+                    check("colony overview reads the colony's reserve tax", tax.startsWith("Reserve tax ") || tax.startsWith("Pays no reserve tax"), tax);
+                }
                 // the races information for every other empire, whatever the contact: must not fail and must not be empty
                 rotp.model.empires.Empire me = GameSession.instance().galaxy().player();
                 StringBuilder info = new StringBuilder();
