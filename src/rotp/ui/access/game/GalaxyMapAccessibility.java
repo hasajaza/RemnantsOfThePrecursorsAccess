@@ -339,6 +339,7 @@ public class GalaxyMapAccessibility extends AccessScreen {
                 case MAP_RESEARCH_SUMMARY: speakForced(GameStatusAccessibility.researchSummary()); return true;
                 case MAP_FLEET_SUMMARY:    speakForced(GameStatusAccessibility.fleetSummary()); return true;
                 case MAP_EMPIRES_SUMMARY:  speakForced(GameStatusAccessibility.empiresSummary()); return true;
+                case MAP_FINANCE_SUMMARY:  speakForced(FinanceAccessibility.report()); return true;
                 case NAV_NEXT: case NAV_PREV:
                     speak("Turn in progress, please wait.");
                     return true;
@@ -386,6 +387,7 @@ public class GalaxyMapAccessibility extends AccessScreen {
             case MAP_RESEARCH_SUMMARY: speakForced(GameStatusAccessibility.researchSummary()); return true;
             case MAP_FLEET_SUMMARY:    speakForced(GameStatusAccessibility.fleetSummary()); return true;
             case MAP_EMPIRES_SUMMARY:  speakForced(GameStatusAccessibility.empiresSummary()); return true;
+                case MAP_FINANCE_SUMMARY:  speakForced(FinanceAccessibility.report()); return true;
             default:
                 return false;
         }

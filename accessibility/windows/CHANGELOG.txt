@@ -1,5 +1,29 @@
 Remnants of the Precursors Accessibility Mod - changes
 
+Version 1.0.3, December 2026
+- Fixed: a colony's overview and the colony summary (Control Shift C)
+  said the ship yard was building the selected design even when ship
+  spending was 0 percent. They now say the ship yard is not building.
+- Finances: Control Shift T on the galaxy map reads the treasury, the
+  reserve tax and what it adds per year, income (trade and colony
+  production) and the costs paid from colony production (ship
+  maintenance, missile bases, stargates, spying, internal security).
+- Colonies screen: a Treasury item with the finance report, the reserve
+  tax (Left and Right) and "Tax only fully developed colonies" (Space).
+- Colony menu: "Send treasury funds" sends money from the treasury to
+  the colony, as the game's transfer dialog does.
+- Control Shift L now reads every alien fleet in scanner range after
+  your own fleets, and says "alien" instead of "enemy" (the count
+  included empires at peace with you).
+- Races screen: for each empire, the leader, home world, character and
+  treaty; their attitude toward you; trade; their foreign relations;
+  the diplomatic incidents they remember; technologies known from spy
+  reports; the ship designs you have seen and the fleet report. For your
+  own empire: total trade income and your diplomatic incidents.
+- The empire lines now give the other empire's attitude toward you with
+  the game's words (for example "Wary"), as the relations meter does,
+  instead of a number.
+
 Version 1.0.2, December 2026
 - Unexplored systems have no name until a ship has visited them. They are
   now read as "unnamed system at" their coordinates everywhere: in the

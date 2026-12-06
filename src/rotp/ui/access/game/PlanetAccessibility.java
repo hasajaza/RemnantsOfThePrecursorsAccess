@@ -65,6 +65,13 @@ public final class PlanetAccessibility {
         try { return Fmt.clean(c.shipyard().buildLimitStr()); }
         catch (Throwable t) { return String.valueOf(c.shipyard().buildLimit()); }
     }
+    /** What the ship yard does: the selected design is only built when ship spending is above 0. */
+    public static String shipyardStatus(Colony c) {
+        if (c.allocation(Colony.SHIP) == 0)
+            return "Ship yard not building, ship spending 0 percent, selected design " + designName(c);
+        String r = result(c, Colony.SHIP);
+        return "Ship yard building " + designName(c) + (r.isEmpty() ? "" : ", " + r) + ", build limit " + buildLimit(c);
+    }
     /** Summary of one of the player's colonies. */
     public static String colonyOverview(StarSystem s) {
         Colony c = s.colony();
@@ -85,7 +92,7 @@ public final class PlanetAccessibility {
         p.add("Production " + Fmt.integer(c.production()) + " BC, total income " + Fmt.integer(c.totalIncome()) + " BC");
         p.add("Missile bases " + c.defense().missileBases() + ", target " + c.defense().maxBases());
         p.add("Planetary shield " + c.defense().shieldLevel());
-        p.add("Ship yard building " + designName(c) + ", build limit " + buildLimit(c));
+        p.add(shipyardStatus(c));
         if (c.hasStargate())
             p.add("Has stargate");
         int incoming = 0;
@@ -172,13 +179,14 @@ public final class PlanetAccessibility {
                 .onToggle(() -> toggleLock(c, cat))
                 .detail(() -> spending(c, cat) + ". Left and Right arrows change the share by one step, Space locks or unlocks the slider."));
         }
-        items.add(AccessItem.of(() -> "Ship design: " + designName(c) + (c.shipyard().design() != null ? ", cost " + c.shipyard().design().cost() + " BC" : ""))
+        items.add(AccessItem.of(() -> "Ship design: " + designName(c) + (c.shipyard().design() != null ? ", cost " + c.shipyard().design().cost() + " BC" : "")
+                + (c.allocation(Colony.SHIP) == 0 ? ", not built while ship spending is 0 percent" : ""))
             .onAdjust(d -> cycleDesign(c, d))
             .detail(() -> {
                 Design d = c.shipyard().design();
                 if (d instanceof rotp.model.ships.ShipDesign)
                     return ShipAccessibility.full((rotp.model.ships.ShipDesign) d);
-                return "Building " + designName(c) + ". Left and Right arrows choose another design.";
+                return "Selected design " + designName(c) + ". Left and Right arrows choose another design.";
             }));
         items.add(AccessItem.of(() -> "Ship build limit: " + buildLimit(c))
             .onAdjust(d -> adjustBuildLimit(c, d))
@@ -186,6 +194,7 @@ public final class PlanetAccessibility {
         items.add(AccessItem.of(() -> "Missile base target: " + c.defense().maxBases() + ", currently " + c.defense().missileBases())
             .onAdjust(d -> adjustMaxBases(c, d))
             .detail(() -> "Number of missile bases the defense spending builds up to. Left and Right arrows change it."));
+        items.add(FinanceAccessibility.transferItem(c));
         items.add(AccessItem.of(() -> "Colony overview")
             .detail(() -> colonyOverview(s)));
         return items;

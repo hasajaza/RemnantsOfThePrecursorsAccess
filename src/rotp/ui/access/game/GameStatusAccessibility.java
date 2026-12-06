@@ -95,7 +95,7 @@ public final class GameStatusAccessibility {
             String line = StarSystemAccessibility.name(s) + ": population " + Fmt.integer(c.population())
                     + ", factories " + Math.round(c.industry().factories())
                     + ", production " + Fmt.integer(c.production())
-                    + ", building " + PlanetAccessibility.designName(c);
+                    + (c.allocation(rotp.model.colony.Colony.SHIP) > 0 ? ", building " + PlanetAccessibility.designName(c) : ", no ship building");
             if (c.inRebellion())
                 line += ", in rebellion";
             parts.add(line);
@@ -126,9 +126,18 @@ public final class GameStatusAccessibility {
         parts.add(Fmt.plural(mine.size(), "fleet") + " of yours");
         for (ShipFleet fl : mine)
             parts.add(FleetAccessibility.brief(fl));
-        List<ShipFleet> enemies = p.orderedEnemyFleets();
-        if (!enemies.isEmpty())
-            parts.add(Fmt.plural(enemies.size(), "enemy fleet") + " visible");
+        // every other empire's fleet in scanner range, whatever the relation
+        List<ShipFleet> aliens = new ArrayList<>();
+        for (ShipFleet fl : p.orderedEnemyFleets())
+            if (fl.isActive() && fl.visibleTo(p))
+                aliens.add(fl);
+        if (aliens.isEmpty())
+            parts.add("No alien fleets in scanner range");
+        else {
+            parts.add(Fmt.plural(aliens.size(), "alien fleet") + " in scanner range");
+            for (ShipFleet fl : aliens)
+                parts.add(FleetAccessibility.brief(fl));
+        }
         return Fmt.sentences(parts);
     }
     public static String empireLine(Empire e) {
@@ -139,7 +148,8 @@ public final class GameStatusAccessibility {
         if (v != null) {
             parts.add(Fmt.clean(v.embassy().treatyStatus()));
             try {
-                parts.add("relations " + Math.round(v.embassy().relations()));
+                // the game's relations meter: how they feel about the player
+                parts.add(Fmt.lower(RacesInfo.attitude(e)));
             }
             catch (Throwable t) { }
             if (p.tradingWith(e))

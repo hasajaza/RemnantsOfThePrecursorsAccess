@@ -75,8 +75,10 @@ Control Home        Grid cursor to your capital
 Control Shift F     Find a system by name
 Control Shift C     Summary of your colonies
 Control Shift R     Research summary
-Control Shift L     Summary of your fleets
+Control Shift L     Your fleets, then the alien fleets in scanner range
 Control Shift E     Known empires and diplomatic relations
+Control Shift T     Finance report: treasury, reserve tax, income and
+                    costs
 N                   End the turn (game key)
 C, S, F, D, R, T    Colonies, systems, fleets, ship design, races and
                     diplomacy, technology screens (game keys)
@@ -93,11 +95,22 @@ with travel time. Fleets leave when the turn ends.
 
 COLONIES (C)
 
-A list of your colonies with population, factories, production and the
-ship being built. Enter opens the colony menu: spending sliders for
-ships, defence, industry, ecology and research (Left and Right change
-them, Space locks them), ship design to build, build limit, missile
-base target, colony overview. Escape returns to the map.
+First "Empire totals", then "Treasury", then your colonies with
+population, factories, production and the ship being built (only when
+ship spending is above 0 percent).
+
+Enter on Treasury opens the treasury menu: the finance report (F8 or
+Enter), the reserve tax (Left and Right, 0 to 20 percent of each
+colony's production goes to the treasury), "Tax only fully developed
+colonies" (Space or Enter), income, and the costs paid from colony
+production.
+
+Enter on a colony opens the colony menu: spending sliders for ships,
+defence, industry, ecology and research (Left and Right change them,
+Space locks them), ship design to build, build limit, missile base
+target, "Send treasury funds" (Left and Right choose the amount, Enter
+sends it after a confirmation), colony overview. Escape returns to the
+map.
 
 
 SYSTEMS (S)
@@ -125,12 +138,28 @@ a name.
 
 RACES AND DIPLOMACY (R)
 
-Your empire first (Enter: internal security spending), then every empire
-you have met with treaty, relations, trade and spies. Enter on an empire:
-request a diplomatic audience, recall or reinstate your diplomat, spy
-mission (hide, espionage, sabotage), spy spending, maximum spies. F8
-compares fleet strength, population, technology, planets, production and
-power from your latest intelligence.
+Your empire first, then every empire you have met with treaty, their
+attitude toward you, trade and spies.
+
+Enter on your empire: internal security spending, strength overview,
+your leader, total trade income, and your diplomatic incidents (your
+actions that other empires remember, with their effect).
+
+Enter on another empire:
+- leader, home world, character and treaty
+- their attitude toward you (the game's relations meter)
+- trade treaty and current profit
+- their foreign relations with the empires they know
+- diplomatic incidents they remember about you (Enter lists them)
+- known technologies from spy reports, per category, those you lack
+  first (Enter lists them)
+- ship designs you have seen, with the fleet report (Enter lists them;
+  Enter or F8 on a design reads what is known of it)
+- strength comparison
+- request a diplomatic audience, recall or reinstate your diplomat, spy
+  mission (hide, espionage, sabotage), spy spending, maximum spies.
+F8 on an empire in the list compares fleet strength, population,
+technology, planets, production and power from your latest intelligence.
 
 
 TECHNOLOGY (T)

@@ -82,6 +82,12 @@ public final class Fmt {
             return "";
         return s.replace("\\n", " ").replace('\n', ' ').replaceAll("\\s+", " ").trim();
     }
+    /** First letter in lower case, for a sentence used inside a longer line. */
+    public static String lower(String s) {
+        if (s == null || s.isEmpty())
+            return "";
+        return Character.toLowerCase(s.charAt(0)) + s.substring(1);
+    }
     public static String capitalize(String s) {
         if (s == null || s.isEmpty())
             return "";

@@ -42,6 +42,15 @@ public class IntegrationTest {
         AccessScreen s = AccessibilityManager.instance().currentScreen();
         return s == null ? "none" : s.getClass().getSimpleName() + ":" + s.name();
     }
+    /** The number after prefix in the last announcement that has it, or "". */
+    static String amountIn(List<String> said, String prefix) {
+        for (int i=said.size()-1;i>=0;i--) {
+            int k = said.get(i).indexOf(prefix);
+            if (k >= 0)
+                return said.get(i).substring(k + prefix.length()).replaceAll("^(\\d+).*$", "$1");
+        }
+        return "";
+    }
     static boolean has(List<String> said, String text) {
         for (String s : said)
             if (s.toLowerCase().contains(text.toLowerCase()))
@@ -128,7 +137,9 @@ public class IntegrationTest {
         s = d.press(KeyEvent.VK_R, true, true);
         check("research summary", has(s, "research") || has(s, "Research"), String.join(" | ", s));
         s = d.press(KeyEvent.VK_L, true, true);
-        check("fleet summary", has(s, "fleet"), String.join(" | ", s));
+        check("fleet summary", has(s, "fleet") && has(s, "alien fleet"), String.join(" | ", s));
+        s = d.press(KeyEvent.VK_T, true, true);
+        check("finance report key", has(s, "Treasury") && has(s, "Reserve tax") && has(s, "Costs"), String.join(" | ", s));
         d.press(KeyEvent.VK_HOME);
         s = d.press(KeyEvent.VK_ENTER);
         GameDriver.sleep(500);
@@ -173,9 +184,49 @@ public class IntegrationTest {
             List<String> s = d.press(KeyEvent.VK_DOWN);
             check(sc[1] + " list readable", !s.isEmpty(), String.join(" | ", s));
             if (sc[0].equals("C")) {
+                // the second item is the treasury
+                check("treasury item on colonies screen", has(s, "Treasury") && has(s, "reserve tax"), String.join(" | ", s));
+                s = d.press(KeyEvent.VK_ENTER);
+                GameDriver.sleep(400);
+                check("treasury menu opens", screenName().startsWith("AccessMenu") && has(s, "Treasury"), String.join(" | ", s));
+                s = d.press(KeyEvent.VK_F8);
+                check("finance report", has(s, "Income") && has(s, "ship maintenance") && has(s, "internal security"), String.join(" | ", s));
+                d.press(KeyEvent.VK_DOWN);
+                int taxBefore = GameSession.instance().galaxy().player().empireTaxLevel();
+                s = d.press(KeyEvent.VK_RIGHT);
+                check("reserve tax raised with Right arrow", GameSession.instance().galaxy().player().empireTaxLevel() == taxBefore + 1 && has(s, "Reserve tax"), String.join(" | ", s));
+                d.press(KeyEvent.VK_LEFT);
+                check("reserve tax lowered again", GameSession.instance().galaxy().player().empireTaxLevel() == taxBefore, null);
+                d.press(KeyEvent.VK_ESCAPE);
+                GameDriver.sleep(300);
+                // a new empire's treasury is empty: put 100 BC in it to try the transfer
+                rotp.model.empires.Empire pl = GameSession.instance().galaxy().player();
+                pl.addToTreasury(100);
+                s = d.press(KeyEvent.VK_DOWN);
                 s = d.press(KeyEvent.VK_ENTER);
                 GameDriver.sleep(400);
                 check("colony menu opens", screenName().startsWith("AccessMenu") && has(s, "percent"), String.join(" | ", s));
+                boolean transfer = false;
+                for (int i=0;i<15 && !transfer;i++) {
+                    s = d.press(KeyEvent.VK_DOWN);
+                    transfer = has(s, "Send treasury funds");
+                }
+                check("colony menu has Send treasury funds", transfer && has(s, "of 100 BC"), String.join(" | ", s));
+                String first = amountIn(s, "Send treasury funds: ");
+                d.press(KeyEvent.VK_RIGHT);
+                s = d.press(KeyEvent.VK_RIGHT);
+                String picked = amountIn(s, "Send treasury funds: ");
+                check("transfer amount changed with Right arrow", !picked.isEmpty() && !picked.equals(first), first + " -> " + picked + " | " + String.join(" | ", s));
+                s = d.press(KeyEvent.VK_ENTER);
+                GameDriver.sleep(300);
+                check("transfer asks to confirm the chosen amount", has(s, "Send " + picked + " BC from the treasury to this colony?"), String.join(" | ", s));
+                float colonyBefore = GameSession.instance().galaxy().system(pl.capitalSysId()).colony().reserveIncome();
+                s = d.press(KeyEvent.VK_ENTER);
+                GameDriver.sleep(300);
+                float colonyAfter = GameSession.instance().galaxy().system(pl.capitalSysId()).colony().reserveIncome();
+                check("treasury funds sent to the colony", !picked.isEmpty() && Math.round(colonyAfter - colonyBefore) == Integer.parseInt(picked)
+                        && Math.round(100 - pl.totalReserve()) == Integer.parseInt(picked) && has(s, "Sent " + picked + " BC"),
+                        pl.totalReserve() + " BC left, colony " + colonyBefore + " -> " + colonyAfter + " | " + String.join(" | ", s));
                 d.press(KeyEvent.VK_ESCAPE);
             }
             if (sc[0].equals("F")) {
@@ -210,7 +261,36 @@ public class IntegrationTest {
                 d.press(KeyEvent.VK_RIGHT);
                 check("internal security raised", GameSession.instance().galaxy().player().internalSecurity() > before, null);
                 d.press(KeyEvent.VK_LEFT);
+                boolean incidents = false, trade = false, leader = false;
+                for (int i=0;i<8;i++) {
+                    s = d.press(KeyEvent.VK_DOWN);
+                    incidents |= has(s, "Your diplomatic incidents");
+                    trade |= has(s, "Total trade income");
+                    leader |= has(s, "Leader ");
+                }
+                check("own empire menu: leader, trade income, incidents", incidents && trade && leader, String.join(" | ", s));
                 d.press(KeyEvent.VK_ESCAPE);
+                // the races information for every other empire, whatever the contact: must not fail and must not be empty
+                rotp.model.empires.Empire me = GameSession.instance().galaxy().player();
+                StringBuilder info = new StringBuilder();
+                boolean infoOk = true;
+                for (rotp.model.empires.Empire e : GameSession.instance().galaxy().empires()) {
+                    if (e == me || me.viewForEmpire(e) == null)
+                        continue;
+                    try {
+                        String line = rotp.ui.access.game.RacesInfo.leader(e) + " | " + rotp.ui.access.game.RacesInfo.attitude(e) + " | "
+                                + rotp.ui.access.game.RacesInfo.trade(e) + " | " + rotp.ui.access.game.RacesInfo.foreignRelations(e) + " | "
+                                + rotp.ui.access.game.RacesInfo.reportAge(e) + " | " + rotp.ui.access.game.RacesInfo.fleetReport(e);
+                        infoOk &= line.contains("Leader") && line.contains("Attitude") && line.contains("Fleet report");
+                        if (info.length() == 0)
+                            info.append(line);
+                    }
+                    catch (Throwable t) {
+                        infoOk = false;
+                        info.append(t);
+                    }
+                }
+                check("races information for other empires", infoOk, info.toString());
             }
             if (sc[0].equals("D")) {
                 rotp.model.ships.ShipDesignLab lab = GameSession.instance().galaxy().player().shipLab();

@@ -114,6 +114,9 @@ final class ManagementScreens {
             items.add(AccessItem.of(() -> "Empire totals")
                 .detail(GameStatusAccessibility::colonySummary)
                 .onActivate(() -> SpeechManager.instance().force(GameStatusAccessibility.colonySummary())));
+            items.add(AccessItem.of(() -> "Treasury " + Fmt.bc(pl().totalReserve()) + ", reserve tax " + pl().empireTaxLevel() + " percent")
+                .detail(FinanceAccessibility::report)
+                .onActivate(FinanceAccessibility::openTreasuryMenu));
             for (StarSystem s : pl().orderedColonies()) {
                 items.add(AccessItem.of(() -> colonyLine(s))
                     .detail(() -> PlanetAccessibility.colonyOverview(s))
@@ -125,8 +128,9 @@ final class ManagementScreens {
         @Override
         public List<String> actions() {
             List<String> a = super.actions();
-            a.add(1, "Enter on a colony: spending, ship building and missile bases of that colony");
-            a.add(2, "F8: full colony overview");
+            a.add(1, "Enter on a colony: spending, ship building, missile bases and sending treasury funds to that colony");
+            a.add(2, "Enter on Treasury: finance report, reserve tax and the option to tax only fully developed colonies");
+            a.add(3, "F8: full colony overview");
             return a;
         }
     }
@@ -272,7 +276,7 @@ final class ManagementScreens {
         @Override
         public List<String> actions() {
             List<String> a = super.actions();
-            a.add(1, "Enter on an empire: diplomatic audience, diplomats, spy mission and spy spending");
+            a.add(1, "Enter on an empire: leader, attitude toward you, trade, foreign relations, incidents, known technologies, ship designs seen, diplomatic audience, diplomats, spy mission and spy spending");
             a.add(2, "Enter on your empire: internal security spending");
             a.add(3, "F8: strength comparison from the latest intelligence");
             return a;
@@ -328,6 +332,9 @@ final class ManagementScreens {
                     })
                     .detail(() -> "Internal security makes enemy spies easier to catch. Left and Right arrows change the spending."));
                 items.add(AccessItem.of(() -> "Strength overview").detail(() -> statusLine(p, p)));
+                items.add(AccessItem.of(() -> RacesInfo.leader(p)));
+                items.add(AccessItem.of(() -> "Total trade income " + Math.round(p.totalTradeIncome()) + " BC per year, " + Fmt.plural(p.totalTradeTreaties(), "trade treaty", "trade treaties")));
+                items.add(RacesInfo.playerIncidentsItem());
                 return items;
             });
             manager().openMenu(m);
@@ -342,6 +349,15 @@ final class ManagementScreens {
             AccessMenu m = new AccessMenu(e.raceName(), () -> {
                 List<AccessItem> items = new ArrayList<>();
                 items.add(AccessItem.of(() -> GameStatusAccessibility.empireLine(e)).detail(() -> statusLine(p, e)));
+                // what the diplomacy, intelligence and military tabs of the game show
+                items.add(AccessItem.of(() -> RacesInfo.leader(e)));
+                items.add(AccessItem.of(() -> RacesInfo.attitude(e)));
+                items.add(AccessItem.of(() -> RacesInfo.trade(e)));
+                items.add(AccessItem.of(() -> RacesInfo.foreignRelations(e)));
+                items.add(RacesInfo.incidentsItem(e));
+                items.add(RacesInfo.techItem(e));
+                items.add(RacesInfo.designsItem(e));
+                items.add(AccessItem.of(() -> "Strength comparison").detail(() -> statusLine(p, e)).onActivate(() -> SpeechManager.instance().force(statusLine(p, e))));
                 items.add(AccessItem.of(() -> v.embassy().diplomatGone() ? "Embassy closed, reopen it" : "Request a diplomatic audience")
                     .onActivate(() -> {
                         if (v.embassy().diplomatGone()) {

@@ -52,6 +52,7 @@ public enum Command {
     MAP_RESEARCH_SUMMARY("Ctrl+Shift+R", Scope.SCREEN, "Research summary"),
     MAP_FLEET_SUMMARY("Ctrl+Shift+L", Scope.SCREEN, "Galaxy map: summary of your fleets"),
     MAP_EMPIRES_SUMMARY("Ctrl+Shift+E", Scope.SCREEN, "Summary of known empires and diplomatic relations"),
+    MAP_FINANCE_SUMMARY("Ctrl+Shift+T", Scope.SCREEN, "Galaxy map: finance report: treasury, reserve tax, income and costs"),
 
     // ---- space combat ----
     COMBAT_NEXT_STACK   ("Tab",       Scope.SCREEN, "Combat: move the cursor to the next ship stack"),

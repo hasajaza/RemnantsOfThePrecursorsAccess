@@ -1,6 +1,8 @@
 Remnants of the Precursors 1.04 with a screen reader accessibility layer, for Windows 10 and 11 (64-bit).
 
-Download `RemnantsAccessible-1.0.2-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+Download `RemnantsAccessible-1.0.3-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+
+Version 1.0.3: finance report (Control Shift T), a Treasury menu with the reserve tax, sending treasury funds to a colony, alien fleets in the fleet summary, the Races screen's diplomacy, intelligence and military information, and a fix for colonies that said they were building a ship with 0 percent ship spending. See CHANGELOG.txt.
 
 Version 1.0.2: unexplored systems, which have no name until visited, are read as "unnamed system at" their coordinates in the map lists, fleet destinations and fleet locations, and fleet destinations also give the direction from the fleet.
 

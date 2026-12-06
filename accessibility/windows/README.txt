@@ -1,5 +1,5 @@
 Remnants of the Precursors Accessibility Mod
-Version 1.0.2, based on Remnants of the Precursors 1.04
+Version 1.0.3, based on Remnants of the Precursors 1.04
 
 This is the space strategy game Remnants of the Precursors, by Ray Fowler,
 with a layer that makes it playable without sight. Everything the game
