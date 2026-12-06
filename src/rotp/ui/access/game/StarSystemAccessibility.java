@@ -40,6 +40,11 @@ public final class StarSystemAccessibility {
         String n = sv().name(s.id);
         return n == null || n.isEmpty() ? "unnamed system" : n;
     }
+    /** The name, or for a system without one (not yet explored) "unnamed system at" its coordinates, so that unnamed systems can be told apart. */
+    public static String label(StarSystem s) {
+        String n = sv().name(s.id);
+        return n == null || n.isEmpty() ? "unnamed system at " + coordinates(s) : n;
+    }
     public static boolean scouted(StarSystem s) { return sv().isScouted(s.id); }
 
     public static Category category(StarSystem s) {
@@ -217,7 +222,8 @@ public final class StarSystemAccessibility {
     /** One line for lists. */
     public static String shortLine(StarSystem s, boolean withCoords) {
         List<String> parts = new ArrayList<>();
-        parts.add(name(s));
+        String label = label(s);
+        parts.add(label);
         parts.add(ownership(s));
         if (scouted(s)) {
             parts.add(planetType(s));
@@ -235,7 +241,7 @@ public final class StarSystemAccessibility {
             float d = (float) Math.ceil(sv().distance(s.id) * 10) / 10;
             parts.add(Fmt.num(d) + " light years");
         }
-        if (withCoords)
+        if (withCoords && label.equals(name(s))) // an unnamed system's label already has them
             parts.add(coordinates(s));
         return Fmt.join(parts, ", ");
     }

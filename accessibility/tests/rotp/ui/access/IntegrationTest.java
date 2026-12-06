@@ -178,6 +178,30 @@ public class IntegrationTest {
                 check("colony menu opens", screenName().startsWith("AccessMenu") && has(s, "percent"), String.join(" | ", s));
                 d.press(KeyEvent.VK_ESCAPE);
             }
+            if (sc[0].equals("F")) {
+                // unexplored systems have no name: destinations give coordinates and a direction
+                d.press(KeyEvent.VK_HOME);
+                d.press(KeyEvent.VK_ENTER);
+                GameDriver.sleep(400);
+                boolean dest = false;
+                for (int i=0;i<10 && !dest;i++) {
+                    s = d.press(KeyEvent.VK_DOWN);
+                    dest = has(s, "Choose destination");
+                }
+                check("fleet menu has Choose destination", dest, String.join(" | ", s));
+                s = d.press(KeyEvent.VK_ENTER);
+                GameDriver.sleep(400);
+                boolean unnamed = false;
+                for (int i=0;i<30 && !unnamed;i++) {
+                    unnamed = has(s, "unnamed system at x ") && (has(s, "north") || has(s, "south") || has(s, "east") || has(s, "west"));
+                    if (!unnamed)
+                        s = d.press(KeyEvent.VK_DOWN);
+                }
+                check("unexplored destination read with coordinates and direction", unnamed, String.join(" | ", s));
+                d.press(KeyEvent.VK_ESCAPE);
+                d.press(KeyEvent.VK_ESCAPE);
+                GameDriver.sleep(400);
+            }
             if (sc[0].equals("R")) {
                 d.press(KeyEvent.VK_HOME);
                 s = d.press(KeyEvent.VK_ENTER);

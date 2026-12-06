@@ -1,6 +1,8 @@
 Remnants of the Precursors 1.04 with a screen reader accessibility layer, for Windows 10 and 11 (64-bit).
 
-Download `RemnantsAccessible-1.0.1-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+Download `RemnantsAccessible-1.0.2-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+
+Version 1.0.2: unexplored systems, which have no name until visited, are read as "unnamed system at" their coordinates in the map lists, fleet destinations and fleet locations, and fleet destinations also give the direction from the fleet.
 
 Version 1.0.1 fixes the game not starting on computers where the Java Access Bridge is turned on (JAWS turns it on when it is installed). Java stopped with "Assistive Technology not found: com.sun.java.accessibility.AccessBridge" before the window opened. The included Java runtime now has the Java accessibility module, and the Windows test runs with the Access Bridge turned on.
 

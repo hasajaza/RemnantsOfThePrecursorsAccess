@@ -138,9 +138,12 @@ public final class FleetActions {
         AccessMenu m = new AccessMenu("Destinations in range, nearest first", () -> {
             List<AccessItem> items = new ArrayList<>();
             for (StarSystem s : dests) {
-                items.add(AccessItem.of(() -> StarSystemAccessibility.name(s) + ", " + StarSystemAccessibility.ownership(s)
+                // Unexplored systems have no name: label() gives their coordinates.
+                // The direction is seen from the fleet's position.
+                items.add(AccessItem.of(() -> StarSystemAccessibility.label(s) + ", " + StarSystemAccessibility.ownership(s)
                         + (StarSystemAccessibility.isColonizationTarget(s) ? ", colonization target" : "")
-                        + ", " + Fmt.turns(sub.travelTurns(s)))
+                        + ", " + Fmt.turns(sub.travelTurns(s))
+                        + ", " + Fmt.direction(sel.fleet.x(), sel.fleet.y(), s.x(), s.y()))
                     .detail(() -> StarSystemAccessibility.full(s))
                     .onActivate(() -> confirmSend(map, sel, s)));
             }
@@ -151,7 +154,7 @@ public final class FleetActions {
     static void confirmSend(GalaxyMapAccessibility map, Selection sel, StarSystem dest) {
         ShipFleet sub = sel.subfleet();
         int turns = sub.travelTurns(dest);
-        String q = "Send " + Fmt.plural(sel.total(), "ship") + " to " + StarSystemAccessibility.name(dest)
+        String q = "Send " + Fmt.plural(sel.total(), "ship") + " to " + StarSystemAccessibility.label(dest)
                 + ", arriving in " + Fmt.turns(turns) + "?";
         confirm(q, () -> {
             ShipFleet fl = sel.fleet;
@@ -166,7 +169,7 @@ public final class FleetActions {
             PlanetAccessibility.repaintMap();
             manager().closeAllMenus();
             if (ok)
-                say("Fleet ordered to " + StarSystemAccessibility.name(dest) + ", arriving in " + Fmt.turns(turns) + ". It leaves when the turn ends.");
+                say("Fleet ordered to " + StarSystemAccessibility.label(dest) + ", arriving in " + Fmt.turns(turns) + ". It leaves when the turn ends.");
             else
                 say("The order could not be given.");
         });

@@ -72,7 +72,7 @@ public final class FleetAccessibility {
         if (s == null)
             return "deep space";
         String n = pl().sv.name(s.id);
-        return n == null || n.isEmpty() ? "an unnamed system" : n;
+        return n == null || n.isEmpty() ? "an unnamed system at " + Fmt.coords(s.x(), s.y()) : n;
     }
     /** Where the fleet is and where it is going. */
     public static String location(ShipFleet fl) {

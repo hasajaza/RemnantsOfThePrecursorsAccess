@@ -1,5 +1,13 @@
 Remnants of the Precursors Accessibility Mod - changes
 
+Version 1.0.2, December 2026
+- Unexplored systems have no name until a ship has visited them. They are
+  now read as "unnamed system at" their coordinates everywhere: in the
+  galaxy map lists, in fleet destinations, in the send confirmation and
+  in fleet locations ("in transit to an unnamed system at x 8, y 3").
+- Fleet destinations also give the direction from the fleet, for example
+  "unnamed system at x 8, y 3, unexplored, 3 turns, north-west".
+
 Version 1.0.1, December 2026
 - Fixed: the game did not start on computers where the Java Access Bridge
   is turned on, which JAWS does when it is installed. Java stopped with
