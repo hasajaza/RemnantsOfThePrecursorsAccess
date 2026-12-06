@@ -15,17 +15,26 @@ git checkout --quiet "$COMMIT"
 
 # Fix for composePath() in src/windows/misc.c, which builds the path of the
 # screen reader client DLLs (nvdaControllerClient.dll, sa_api.dll, dolapi.dll,
-# zdsrapi.dll) next to UniversalSpeech.dll. It passes (path-c)-3 as the buffer
-# size, a negative number. The Microsoft compiler's swprintf takes it as a huge
-# size and works; with MinGW the call goes to msvcrt's _snwprintf, which writes
-# nothing for a negative size. The path then stays ...\UniversalSpeech.dll and
-# NVDA is never found. The fix passes the space left in the 300-character
-# buffer. UNPATCHED=1 builds the original code (used by the tests as a control).
+# zdsrapi.dll) next to UniversalSpeech.dll with
+#     swprintf(c+1, (path-c)-3, L"%s", dll);
+# With the Microsoft compiler "%s" in a wide format means a wide string. MinGW
+# uses its C99 printf here (__USE_MINGW_ANSI_STDIO is 1), where "%s" means a
+# narrow string, so only the first letter of the wide name is written: the
+# path becomes ...\n and NVDA is never found. The buffer size is also
+# negative. The fix uses "%ls", which means a wide string with both
+# compilers, and the space left in the 300-character buffer.
+# UNPATCHED=1 builds the original code (used by the tests as a control).
 if [ "${UNPATCHED:-0}" != 1 ]; then
     OLD='swprintf(c+1, (path-c)-3, L"%s", dll);'
-    NEW='swprintf(c+1, 300-(c+1-path), L"%s", dll);'
+    NEW='swprintf(c+1, 300-(c+1-path), L"%ls", dll);'
     grep -qF "$OLD" src/windows/misc.c || { echo "composePath line not found in misc.c"; exit 1; }
-    sed -i "s|swprintf(c+1, (path-c)-3, L\"%s\", dll);|$NEW|" src/windows/misc.c
+    python3 - "$OLD" "$NEW" <<'PY'
+import sys
+p = "src/windows/misc.c"
+s = open(p, encoding="latin-1").read()
+assert s.count(sys.argv[1]) == 1
+open(p, "w", encoding="latin-1").write(s.replace(sys.argv[1], sys.argv[2]))
+PY
     grep -qF "$NEW" src/windows/misc.c || { echo "composePath fix not applied"; exit 1; }
     echo "Applied the composePath fix"
 fi

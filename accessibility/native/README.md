@@ -14,7 +14,7 @@ They go next to `Remnants.jar`, and the launcher puts that folder on `java.libra
 SHA-256:
 
 ```
-4ddcccc12fa4de9ed322c99eaf467b03ace05177c412b6fb9cd4d05fb84e0a46  win64/UniversalSpeech.dll
+6f0316e241fc6c2c5efeec34ee8cc3881610ca164276813eec7b28eab8284a0f  win64/UniversalSpeech.dll
 41c1f5df5997e798fcfbf7c8f2589de811e768b069a60710600cf57cb23a0b09  win64/nvdaControllerClient.dll
 ```
 
@@ -29,12 +29,14 @@ on every build to check that the source still builds with the same exports.
 
 `composePath()` in `src/windows/misc.c` builds the full path of the screen reader client DLLs
 (`nvdaControllerClient.dll`, and also `sa_api.dll`, `dolapi.dll`, `zdsrapi.dll`) in the folder of
-`UniversalSpeech.dll`. It passes `(path-c)-3` as the buffer size to `swprintf`, which is a negative number.
-The Microsoft compiler treats it as a very large size and the call works. Built with MinGW, the call goes
-to msvcrt's `_snwprintf`, which writes nothing for a negative size, so the path stays
-`...\UniversalSpeech.dll` and the NVDA controller client is never loaded: NVDA is not detected and speech
-falls back to SAPI. Versions 1.0 to 1.0.3 of the mod had this bug. `build-universalspeech.sh` replaces the
-size with the space left in the buffer, `300-(c+1-path)`; nothing else in Universal Speech is changed.
+`UniversalSpeech.dll` with `swprintf(c+1, (path-c)-3, L"%s", dll)`. With the Microsoft compiler, `%s` in
+a wide format string means a wide string. Built with MinGW in C99 mode, `swprintf` is MinGW's own C99
+version (`__USE_MINGW_ANSI_STDIO` is 1), where `%s` means a narrow string: only the first letter of the
+wide name is written, the path becomes `...\n`, and the NVDA controller client is never loaded. NVDA is not
+detected and speech falls back to SAPI. The buffer size `(path-c)-3` is also negative. Versions 1.0 to 1.0.3
+of the mod had this bug. `build-universalspeech.sh` changes that one line to
+`swprintf(c+1, 300-(c+1-path), L"%ls", dll)`: `%ls` means a wide string with both compilers, and the size is
+the space left in the 300-character buffer. Nothing else in Universal Speech is changed.
 `UNPATCHED=1` builds the original code, which the tests use as a control.
 
 The Windows build runs `NvdaLoadTest` (in `../tests`) with a stand-in controller client
