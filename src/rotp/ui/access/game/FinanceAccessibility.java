@@ -93,7 +93,7 @@ public final class FinanceAccessibility {
             .onActivate(() -> SpeechManager.instance().force(report())));
         items.add(AccessItem.of(FinanceAccessibility::taxLine)
             .onAdjust(FinanceAccessibility::adjustTax)
-            .detail(() -> taxLine() + ". Each taxed colony pays this share of its production and half of it reaches the treasury; the tax is taken before the colony's spending. Blockaded colonies pay none. Left and Right arrows change it, from 0 to " + pl().maxEmpireTaxLevel() + " percent."));
+            .detail(() -> taxLine() + ". Tax your colonies to add to the empire's treasury. Left and Right arrows change it, from 0 to " + pl().maxEmpireTaxLevel() + " percent."));
         items.add(AccessItem.of(FinanceAccessibility::developedLine)
             .onToggle(FinanceAccessibility::toggleDeveloped)
             .onActivate(FinanceAccessibility::toggleDeveloped)

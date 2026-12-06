@@ -109,8 +109,7 @@ Enter on a colony opens the colony menu: spending sliders for ships,
 defence, industry, ecology and research (Left and Right change them,
 Space locks them), ship design to build, build limit, missile base
 target, "Send treasury funds" (Left and Right choose the amount, Enter
-sends it after a confirmation), colony overview (with rebels, blockade
-and the reserve tax the colony pays). Escape returns to the map.
+sends it after a confirmation), colony overview. Escape returns to the map.
 
 
 SYSTEMS (S)
@@ -142,7 +141,7 @@ Your empire first, then every empire you have met with treaty, their
 attitude toward you, trade and spies.
 
 Enter on your empire: internal security spending, rebellion report
-(rebels in your colonies), strength overview, your leader, total trade
+(your colonies in rebellion), strength overview, your leader, total trade
 income, and your diplomatic incidents (your actions that other empires
 remember, with their effect).
 

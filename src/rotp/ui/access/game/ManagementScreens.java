@@ -281,40 +281,29 @@ final class ManagementScreens {
             a.add(3, "F8: strength comparison from the latest intelligence");
             return a;
         }
+        /** As the races screen shows it: security bonus, annual spending and the security tax slider. */
         static String securityLabel() {
             Empire p = pl();
-            if (!p.inRangeOfAnyEmpire())
-                return "set to " + Fmt.pct(p.requestedSecurityCostPct() * 2) + ", no effect and no cost until another empire is in range";
-            return Math.round(p.totalInternalSecurityPct() * 100) + " percent, costs " + Fmt.pct(p.internalSecurityCostPct()) + " of production";
+            int bonus = (int) (100 * p.totalInternalSecurityPct());
+            return "security bonus " + (bonus == 0 ? "none" : bonus + " percent")
+                    + ", spending " + (int) p.empireInternalSecurityCost() + " BC per year"
+                    + ", security tax " + (int) (p.internalSecurityCostPct() * 100) + " percent"
+                    + ", slider " + p.internalSecurity() + " of 10";
         }
-        /** What adds to the chance of catching enemy spies, as SpyNetwork.overallSecurityAdj computes it. */
+        /** The game's own description on the races screen. */
         static String securityDetail() {
-            Empire p = pl();
-            String s = "Internal security makes enemy spies easier to catch, at your colonies' expense. Left and Right arrows change the spending, from 0 to 20 percent; the cost is half of that share of production. ";
-            s += "Your race's security bonus: " + Fmt.pct(p.internalSecurityAdj()) + ". ";
-            s += p.totalTradeTreaties() == 0 ? "You have no trade treaty, which adds 10 percent." : "Having no trade treaty would add 10 percent.";
-            return s;
+            return Fmt.clean(g.text("RACES_DIPLOMACY_COUNTER_DESC")) + " " + Fmt.clean(g.text("RACES_DIPLOMACY_COUNTER_DESC2"))
+                    + " Left and Right arrows move the slider.";
         }
-        /** Rebels in the player's colonies. */
+        /** Colonies in rebellion, as the map and colony lists show them. */
         static String rebellionReport() {
-            Empire p = pl();
-            List<String> parts = new ArrayList<>();
-            float rebelling = 0, total = 0;
-            for (StarSystem s : p.allColonizedSystems()) {
-                rotp.model.colony.Colony c = s.colony();
-                if (c == null)
-                    continue;
-                total += c.population();
-                if (c.inRebellion()) {
-                    rebelling += c.population();
-                    parts.add(StarSystemAccessibility.name(s) + " in rebellion, " + c.rebels() + " million rebels");
-                }
-                else if (c.rebels() > 0)
-                    parts.add(StarSystemAccessibility.name(s) + ", " + c.rebels() + " million rebels");
-            }
-            if (parts.isEmpty())
-                return "Rebellion: no rebels in your colonies";
-            return "Rebellion: " + Fmt.join(parts, "; ") + ". Population of rebelling colonies " + Fmt.integer(rebelling) + " of " + Fmt.integer(total) + " million";
+            List<String> names = new ArrayList<>();
+            for (StarSystem s : pl().allColonizedSystems())
+                if (s.colony() != null && s.colony().inRebellion())
+                    names.add(StarSystemAccessibility.name(s));
+            if (names.isEmpty())
+                return "Rebellion: no colony in rebellion";
+            return "Rebellion: " + Fmt.join(names, ", ") + " in rebellion";
         }
         static String spiesShort(Empire e) {
             EmpireView v = pl().viewForEmpire(e);
@@ -363,7 +352,7 @@ final class ManagementScreens {
                     })
                     .detail(RacesScreen::securityDetail));
                 items.add(AccessItem.of(RacesScreen::rebellionReport)
-                    .detail(() -> rebellionReport() + ". Enemy spies incite rebels. A colony rebels when they reach half its population and then produces nothing until troops sent from another colony defeat them."));
+                    .detail(() -> rebellionReport() + ". A colony in rebellion produces nothing until troops sent from another colony defeat the rebels."));
                 items.add(AccessItem.of(() -> "Strength overview").detail(() -> statusLine(p, p)));
                 items.add(AccessItem.of(() -> RacesInfo.leader(p)));
                 items.add(AccessItem.of(() -> "Total trade income " + Math.round(p.totalTradeIncome()) + " BC per year, " + Fmt.plural(p.totalTradeTreaties(), "trade treaty", "trade treaties")));

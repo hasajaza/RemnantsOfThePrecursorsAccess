@@ -1,16 +1,16 @@
 Remnants of the Precursors Accessibility Mod - changes
 
 Version 1.0.5, December 2026
-- Colony overview: rebels at the colony (enemy spies incite them; at half
-  the population the colony rebels, produces nothing, and needs troops
-  from another colony), blockades (no reserve tax and no trade income),
-  and the reserve tax the colony pays.
-- Your empire menu (R, Enter on your empire): a rebellion report for all
-  your colonies, and internal security explained, with your race's
-  security bonus and the bonus for having no trade treaty. Before
-  another empire is in range, it says the spending has no effect yet.
-- Reserve tax explanation corrected: half of the tax reaches the
-  treasury, and blockaded colonies pay none.
+- Colony overview: a colony in rebellion says that it produces nothing
+  until troops sent from another colony defeat the rebels, as the game's
+  news says.
+- Your empire menu (R, Enter on your empire): a list of your colonies in
+  rebellion, and internal security read as the races screen shows it:
+  security bonus, spending per year, security tax and slider position,
+  with the game's own description.
+- The reserve tax help now uses the game's own description.
+- No game rules were changed; the mod only reads what the game screens
+  show.
 
 Version 1.0.4, December 2026
 - Fixed: NVDA was not used; speech went to the Windows voice (SAPI) even

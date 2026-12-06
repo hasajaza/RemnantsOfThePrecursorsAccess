@@ -2,7 +2,7 @@ Remnants of the Precursors 1.04 with a screen reader accessibility layer, for Wi
 
 Download `RemnantsAccessible-1.0.5-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
 
-Version 1.0.5: the colony overview reads rebels (with what a rebellion does and how to end it), blockades, and the reserve tax each colony pays. Your empire menu (R, Enter on your empire) has a rebellion report and explains internal security. The reserve tax explanation now says that half of the tax reaches the treasury, as the game computes it.
+Version 1.0.5: a colony in rebellion says what that means, as the game's news does. Your empire menu (R, Enter on your empire) lists colonies in rebellion and reads internal security as the races screen shows it. Only information the game screens show is read; no game rules were changed.
 
 Version 1.0.4: fixes NVDA not being used (speech went to the Windows voice). The included UniversalSpeech.dll could not find nvdaControllerClient.dll because of a path mistake in the 64-bit build; it is rebuilt with that line fixed. TEST-REPORT.txt section 8 shows the new NVDA loading test, which uses a stand-in for NVDA's controller client, not NVDA itself.
 
