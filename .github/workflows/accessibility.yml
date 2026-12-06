@@ -30,6 +30,16 @@ jobs:
         run: bash accessibility/build.sh
       - name: Rebuild UniversalSpeech.dll from source and check its JNI exports
         run: mkdir -p "$RUNNER_TEMP/us" && bash accessibility/native/build-universalspeech.sh "$RUNNER_TEMP/us"
+      - name: Build the stand-in NVDA controller and the unpatched Universal Speech for the Windows NVDA test
+        run: |
+          mkdir -p nvda-test/unpatched
+          x86_64-w64-mingw32-gcc -shared -O2 -s -static-libgcc -o nvda-test/fakeNvdaControllerClient.dll accessibility/tests/native/fake-nvda-controller.c
+          UNPATCHED=1 bash accessibility/native/build-universalspeech.sh nvda-test/unpatched
+      - name: Upload NVDA test files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nvda-test
+          path: nvda-test
       - name: Keyboard integration test under Xvfb (plays 20 turns)
         working-directory: accessibility/out
         run: >
@@ -60,7 +70,7 @@ jobs:
       run:
         shell: bash
     env:
-      PKG: RemnantsAccessible-1.0.3-win64
+      PKG: RemnantsAccessible-1.0.4-win64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -74,7 +84,7 @@ jobs:
           jlink --add-modules java.se,jdk.accessibility,jdk.management,jdk.unsupported,jdk.crypto.ec,jdk.localedata,jdk.zipfs
           --strip-debug --no-header-files --no-man-pages --output accessibility/out/jre
       - name: Assemble the Windows package
-        run: JRE_DIR=accessibility/out/jre VERSION=1.0.3 NO_ZIP=1 bash accessibility/make-windows-dist.sh
+        run: JRE_DIR=accessibility/out/jre VERSION=1.0.4 NO_ZIP=1 bash accessibility/make-windows-dist.sh
       - name: Copy the package for testing (keeps the package free of test saves)
         run: cp -r "accessibility/out/$PKG" accessibility/out/test-copy
       - name: Turn on the Java Access Bridge, as JAWS and jabswitch do on players' computers
@@ -89,10 +99,30 @@ jobs:
         run: >
           jre\bin\java.exe -Djava.library.path=. -Drotp.access.debug=true -Xmx2g
           -cp "Remnants.jar;..\test-classes" rotp.ui.access.IntegrationTest 15 ..\integration-test-report-windows.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvda-test
+          path: nvda-test
+      - name: NVDA loading test (the package's UniversalSpeech.dll with a stand-in NVDA controller client)
+        id: nvdatest
+        continue-on-error: true
+        run: |
+          mkdir -p nvda-pkg nvda-orig
+          cp "accessibility/out/$PKG/UniversalSpeech.dll" nvda-pkg/
+          cp nvda-test/fakeNvdaControllerClient.dll nvda-pkg/nvdaControllerClient.dll
+          cp nvda-test/unpatched/UniversalSpeech.dll nvda-orig/
+          cp nvda-test/fakeNvdaControllerClient.dll nvda-orig/nvdaControllerClient.dll
+          CP="accessibility/out/test-classes;accessibility/out/Remnants.jar"
+          J=accessibility/out/jre/bin/java.exe
+          # control: Universal Speech built without the composePath fix
+          FAKE_NVDA_LOG="$(cygpath -w "$PWD/nvda-orig.log")" "$J" -Djava.library.path=nvda-orig -cp "$CP" \
+            rotp.ui.access.NvdaLoadTest accessibility/out/nvda-test-unpatched.txt "Universal Speech without the fix (control, not shipped)" || true
+          FAKE_NVDA_LOG="$(cygpath -w "$PWD/nvda-pkg.log")" "$J" -Djava.library.path=nvda-pkg -cp "$CP" \
+            rotp.ui.access.NvdaLoadTest accessibility/out/nvda-test-windows.txt "UniversalSpeech.dll of this package"
       - name: Show reports
         if: always()
         working-directory: accessibility/out
-        run: cat unit-test-report-windows.txt integration-test-report-windows.txt || true
+        run: cat unit-test-report-windows.txt integration-test-report-windows.txt nvda-test-windows.txt nvda-test-unpatched.txt || true
       - uses: actions/download-artifact@v4
         with:
           name: reports-linux
@@ -109,7 +139,11 @@ jobs:
             echo "4. UNIT TESTS ON WINDOWS"; echo; cat unit-test-report-windows.txt; echo
             echo "5. KEYBOARD INTEGRATION TEST ON WINDOWS (this package)"; echo; cat integration-test-report-windows.txt || echo "No report: the test did not finish."; echo
             echo "6. UNIT TESTS ON LINUX"; echo; cat linux-reports/unit-test-report-linux.txt; echo
-            echo "7. KEYBOARD INTEGRATION TEST ON LINUX"; echo; cat linux-reports/integration-test-report-linux.txt
+            echo "7. KEYBOARD INTEGRATION TEST ON LINUX"; echo; cat linux-reports/integration-test-report-linux.txt; echo
+            echo "8. NVDA LOADING TEST ON WINDOWS (stand-in NVDA controller client, not the real NVDA)"; echo
+            echo "NVDA loading test step outcome: ${{ steps.nvdatest.outcome }}"; echo
+            cat nvda-test-windows.txt || echo "No report: the test did not finish."; echo
+            cat nvda-test-unpatched.txt || echo "No control report."
           } > "$PKG/TEST-REPORT.txt"
           sed -i 's/\r$//; s/$/\r/' "$PKG/TEST-REPORT.txt"
       - name: Publish release
@@ -121,6 +155,9 @@ jobs:
           if [ "${{ steps.wintest.outcome }}" != "success" ]; then
             echo "The Windows integration test did not pass; not publishing."; exit 1
           fi
+          if [ "${{ steps.nvdatest.outcome }}" != "success" ]; then
+            echo "The NVDA loading test did not pass; not publishing."; exit 1
+          fi
           7z a -tzip -mx=5 "$PKG.zip" "$PKG" > /dev/null
           certutil -hashfile "$PKG.zip" SHA256 | sed -n 2p | tr -d ' \r' > "$PKG.zip.sha256"
           echo "  $PKG.zip" >> "$PKG.zip.sha256"
@@ -131,6 +168,6 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" "$PKG.zip" "$PKG.zip.sha256" "$PKG/TEST-REPORT.txt" \
               --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "Remnants of the Precursors Accessibility Mod 1.0.3" \
+              --title "Remnants of the Precursors Accessibility Mod 1.0.4" \
               --notes-file ../RELEASE-NOTES.md
           fi

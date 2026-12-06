@@ -1,5 +1,14 @@
 Remnants of the Precursors Accessibility Mod - changes
 
+Version 1.0.4, December 2026
+- Fixed: NVDA was not used; speech went to the Windows voice (SAPI) even
+  with NVDA running. Universal Speech, built for 64-bit Windows, could
+  not find nvdaControllerClient.dll in the game folder because of a
+  mistake in how it built the file's path. The included
+  UniversalSpeech.dll is rebuilt with that one line fixed. A new test on
+  the Windows build machine checks that Universal Speech now finds the
+  NVDA controller client and speaks through it.
+
 Version 1.0.3, December 2026
 - Fixed: a colony's overview and the colony summary (Control Shift C)
   said the ship yard was building the selected design even when ship

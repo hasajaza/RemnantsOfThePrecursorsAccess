@@ -4,7 +4,7 @@ This file is written by the GitHub Actions build that produced this package.
 The results below are copied unchanged from the test runs of that build.
 
 
-1. TESTS THAT WERE RUN (results follow in sections 4 to 7)
+1. TESTS THAT WERE RUN (results follow in sections 4 to 8)
 
 - Unit tests (UnitTests.java), on Linux and on Windows Server: speech queue,
   duplicate suppression, verbosity levels, repeat, stop, mute, recovery
@@ -35,6 +35,13 @@ The results below are copied unchanged from the test runs of that build.
     advisors
 - The 64-bit UniversalSpeech.dll is rebuilt from the Universal Speech
   source on every build, and its Java (JNI) exports are checked.
+- NVDA loading test on Windows (section 8): the package's
+  UniversalSpeech.dll with a stand-in for nvdaControllerClient.dll that
+  reports NVDA as running and records what it is asked to say. It checks
+  that Universal Speech loads the controller client from its folder,
+  chooses NVDA and sends the text to it. The same test is run on
+  Universal Speech built without the fix of version 1.0.4, as a control.
+  This is not the real NVDA.
 
 
 2. TESTS THAT COULD NOT BE RUN
