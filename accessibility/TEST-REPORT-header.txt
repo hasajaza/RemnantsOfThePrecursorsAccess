@@ -47,9 +47,9 @@ The results below are copied unchanged from the test runs of that build.
 2. TESTS THAT COULD NOT BE RUN
 
 - JAWS and NVDA: neither screen reader was available on the build
-  machines, so the mod has NOT been tested with JAWS or NVDA.
-  Universal Speech's engine list shows they are supported. Whether speech
-  reaches them must be checked on your computer (section 3).
+  machines, so these automated tests did not run JAWS or NVDA. The player
+  who asked for the mod reports that version 1.0.5 works with JAWS and
+  with NVDA on Windows. Section 3 lists what to check on your computer.
 - Audible speech: the build machines have no sound device. The tests check
   the text sent to the speech output, not what is heard.
 - install.bat and uninstall.bat were not run on the build machines.
