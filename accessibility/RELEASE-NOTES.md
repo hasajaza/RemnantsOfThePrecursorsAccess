@@ -1,6 +1,8 @@
 Remnants of the Precursors 1.04 with a screen reader accessibility layer, for Windows 10 and 11 (64-bit).
 
-Download `RemnantsAccessible-1.0.5-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+Download `RemnantsAccessible-1.0.6-win64.zip`, unpack it, and run `install.bat`, or run `Remnants Accessible.bat` from the unpacked folder. Java, Universal Speech and the NVDA controller client are included. Read `README.txt` and `KEYBOARD.txt` in the package.
+
+Version 1.0.6: Shift F1 opens the game's own help pages for the current screen. F8 reads more of the game's own descriptions: planet resources, ruins and environments with their effects, trade, diplomacy and spying, costs, and the locked research tier. The transport menu says that it also moves population between your colonies.
 
 Version 1.0.5: a colony in rebellion says what that means, as the game's news does. Your empire menu (R, Enter on your empire) lists colonies in rebellion and reads internal security as the races screen shows it. Only information the game screens show is read; no game rules were changed.
 

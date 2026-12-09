@@ -1,5 +1,18 @@
 Remnants of the Precursors Accessibility Mod - changes
 
+Version 1.0.6, December 2026
+- Shift F1 opens the game's own help pages for the current screen, which
+  the game shows with F1 (F1 stays the accessibility help).
+- System details (F8 on the map) give the effect of rich and poor
+  resources, ancient ruins and hostile, fertile or Gaia environments, in
+  the words of the game's scouting report.
+- More of the game's own descriptions under F8: trade, diplomatic
+  audience, spy mission and spy spending (races screen), costs (treasury),
+  equalize research. The research tree ends with the locked next tier and
+  what unlocks it, as the research screen shows.
+- Transports: the menu now says it moves population to your own colonies
+  as well as troops to enemy colonies, and uses the game's description.
+
 Version 1.0.5, December 2026
 - Colony overview: a colony in rebellion says that it produces nothing
   until troops sent from another colony defeat the rebels, as the game's

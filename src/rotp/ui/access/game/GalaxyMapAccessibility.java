@@ -581,10 +581,11 @@ public class GalaxyMapAccessibility extends AccessScreen {
             .onActivate(() -> FleetActions.openFleetsToSystem(this, s)));
         if (mine) {
             if (p.canSendTransportsFrom(s))
-                items.add(AccessItem.of("Send troop transports from here")
+                items.add(AccessItem.of("Send transports from here: move population to another of your colonies, or troops to invade")
+                    .detail(() -> Fmt.clean(g.text("MAIN_HELP_2G")))
                     .onActivate(() -> TransportActions.openTransportMenu(this, s, false)));
             if (s.colony().transport().size() > 0)
-                items.add(AccessItem.of(() -> "Cancel troop transport of " + s.colony().transport().size()
+                items.add(AccessItem.of(() -> "Cancel transport of " + s.colony().transport().size()
                         + " to " + FleetAccessibility.sysName(s.colony().transport().destination()))
                     .onActivate(() -> {
                         p.cancelTransport(s);

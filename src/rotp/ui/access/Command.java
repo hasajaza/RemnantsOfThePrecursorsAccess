@@ -23,6 +23,7 @@ public enum Command {
     ACTIONS       ("F6",          Scope.GLOBAL, "Read the actions available on this screen"),
     SELECTION     ("F7",          Scope.GLOBAL, "Read the current selection"),
     CONTEXT       ("F8",          Scope.GLOBAL, "Read detailed information about the current selection"),
+    GAME_HELP     ("Shift+F1",    Scope.GLOBAL, "Open the game's own help pages for this screen"),
     SETTINGS      ("Ctrl+F1",     Scope.GLOBAL, "Accessibility settings and key bindings"),
     HISTORY       ("Ctrl+F2",     Scope.GLOBAL, "Speech history: review recent announcements"),
     VERBOSITY     ("Ctrl+F3",     Scope.GLOBAL, "Change verbosity: low, normal, high"),

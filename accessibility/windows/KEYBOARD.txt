@@ -10,6 +10,9 @@ actions available right now. You never need the mouse.
 GLOBAL COMMANDS (every screen)
 
 F1            Accessibility help: all commands for the current screen
+Shift F1      The game's own help pages for this screen (galaxy map,
+              colonies, systems, fleets, races, research, ship design).
+              Enter shows the next page, Escape closes them.
 F2            Read the current screen again
 F3            Repeat the last announcement
 F4            Stop speech
@@ -64,8 +67,10 @@ Page Up, Page Down  Change list. Lists: all systems, your colonies,
 Up, Down            Move through the list; the selection is also
                     selected on the map
 Enter               Action menu for the system or fleet: colony
-                    spending, ship building, send fleets here, troop
-                    transports, rally points, fleet orders
+                    spending, ship building, send fleets here,
+                    transports (move population to another of your
+                    colonies, or send troops to invade), rally points,
+                    fleet orders
 F8                  Full details: ownership, planet, environment,
                     resources, population, fleets, distance, range,
                     coordinates

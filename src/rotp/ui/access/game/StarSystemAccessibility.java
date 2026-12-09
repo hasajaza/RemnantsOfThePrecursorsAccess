@@ -246,6 +246,30 @@ public final class StarSystemAccessibility {
         return Fmt.join(parts, ", ");
     }
     /** Full description for the details key. */
+    /**
+     * Resources, artifacts and environment with their effects, as the game's
+     * scouting and colonize prompts show them (MapOverlayColonizePrompt).
+     */
+    public static List<String> effects(StarSystem s) {
+        List<String> p = new ArrayList<>();
+        if (!scouted(s))
+            return p;
+        int id = s.id;
+        Empire pl = pl();
+        if (sv().isUltraPoor(id)) p.add(g.text("MAIN_SCOUT_ULTRA_POOR_DESC"));
+        else if (sv().isPoor(id)) p.add(g.text("MAIN_SCOUT_POOR_DESC"));
+        else if (sv().isRich(id)) p.add(g.text("MAIN_SCOUT_RICH_DESC"));
+        else if (sv().isUltraRich(id)) p.add(g.text("MAIN_SCOUT_ULTRA_RICH_DESC"));
+        if (sv().isOrionArtifact(id)) p.add(g.text("MAIN_SCOUT_ANCIENTS_DESC"));
+        else if (sv().isArtifact(id)) p.add(g.text("MAIN_SCOUT_ARTIFACTS_DESC"));
+        if (pl.isEnvironmentHostile(s)) p.add(g.text("MAIN_SCOUT_HOSTILE_DESC"));
+        else if (pl.isEnvironmentFertile(s)) p.add(g.text("MAIN_SCOUT_FERTILE_DESC"));
+        else if (pl.isEnvironmentGaia(s)) p.add(g.text("MAIN_SCOUT_GAIA_DESC"));
+        List<String> out = new ArrayList<>();
+        for (String t : p)
+            out.add(Fmt.clean(t));
+        return out;
+    }
     public static String full(StarSystem s) {
         List<String> parts = new ArrayList<>();
         int id = s.id;
@@ -261,12 +285,18 @@ public final class StarSystemAccessibility {
             String sp = sizeAndPopulation(s);
             if (!sp.isEmpty())
                 parts.add(Fmt.capitalize(sp));
-            String env = environment(s);
-            if (!env.isEmpty())
-                parts.add("Environment " + env);
-            String res = resources(s);
-            if (!res.isEmpty())
-                parts.add("Resources " + res);
+            // the effects, in the words of the game's scouting report
+            List<String> eff = effects(s);
+            if (!eff.isEmpty())
+                parts.addAll(eff);
+            else {
+                String env = environment(s);
+                if (!env.isEmpty())
+                    parts.add("Environment " + env);
+                String res = resources(s);
+                if (!res.isEmpty())
+                    parts.add("Resources " + res);
+            }
             if (sv().isColonized(id) && sv().empId(id) != pl().id) {
                 if (sv().isSpied(id)) {
                     parts.add("Factories " + sv().factories(id) + ", missile bases " + sv().bases(id)

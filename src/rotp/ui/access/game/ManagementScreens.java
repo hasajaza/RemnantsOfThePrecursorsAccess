@@ -305,6 +305,13 @@ final class ManagementScreens {
                 return "Rebellion: no colony in rebellion";
             return "Rebellion: " + Fmt.join(names, ", ") + " in rebellion";
         }
+        /** A text of the races screen, with the race names filled in as the game does. */
+        static String gameText(String key, Empire e) {
+            String t = g.text(key);
+            if (e != null)
+                t = e.replaceTokens(t, "alien");
+            return Fmt.clean(t);
+        }
         static String spiesShort(Empire e) {
             EmpireView v = pl().viewForEmpire(e);
             if (v == null)
@@ -374,7 +381,7 @@ final class ManagementScreens {
                 // what the diplomacy, intelligence and military tabs of the game show
                 items.add(AccessItem.of(() -> RacesInfo.leader(e)));
                 items.add(AccessItem.of(() -> RacesInfo.attitude(e)));
-                items.add(AccessItem.of(() -> RacesInfo.trade(e)));
+                items.add(AccessItem.of(() -> RacesInfo.trade(e)).detail(() -> RacesInfo.trade(e) + ". " + gameText("RACES_DIPLOMACY_TRADE_DESC", e)));
                 items.add(AccessItem.of(() -> RacesInfo.foreignRelations(e)));
                 items.add(RacesInfo.incidentsItem(e));
                 items.add(RacesInfo.techItem(e));
@@ -395,7 +402,7 @@ final class ManagementScreens {
                         manager().closeAllMenus();
                         DiplomaticMessage.show(e.viewForEmpire(p), DialogueManager.DIPLOMACY_MAIN_MENU);
                     })
-                    .detail(() -> "Opens the diplomacy dialog, where you can propose treaties, trade, technology exchange, threats and war."));
+                    .detail(() -> gameText("RACES_DIPLOMACY_BUREAU_DESC", e) + " The diplomacy dialog is where you propose treaties, trade, technology exchange, threats and war."));
                 items.add(AccessItem.of(() -> v.embassy().diplomatGone() ? "Diplomat recalled" : "Diplomat present, recall them")
                     .onActivate(() -> {
                         if (v.embassy().diplomatGone()) {
@@ -411,7 +418,7 @@ final class ManagementScreens {
                 SpyNetwork spies = v.spies();
                 items.add(AccessItem.of(() -> "Spy mission: " + Fmt.clean(spies.missionName()))
                     .onAdjust(d -> { if (d > 0) spies.nextMission(); else spies.prevMission(); g.softClick(); repaint(); })
-                    .detail(() -> "Hide keeps spies quiet, espionage steals technology, sabotage damages the empire. Left and Right arrows change the mission."));
+                    .detail(() -> gameText("RACES_INTEL_SPY_ORDERS_DESC", e) + " Left and Right arrows change the mission."));
                 items.add(AccessItem.of(() -> "Spy spending: " + Math.round(spies.allocationPct() * 100) + " percent, "
                         + Fmt.clean(spies.numSpiesLabel()) + " spies, " + Fmt.clean(spies.newSpiesExpected()))
                     .onAdjust(d -> {
@@ -420,7 +427,7 @@ final class ManagementScreens {
                         if (old == spies.allocation()) g.misClick(); else g.softClick();
                         repaint();
                     })
-                    .detail(() -> "Share of production spent on training spies for this empire. Left and Right arrows change it."));
+                    .detail(() -> gameText("RACES_INTEL_SPENDING_DESC", e) + " Left and Right arrows change it."));
                 items.add(AccessItem.of(() -> "Maximum spies: " + spies.maxSpies())
                     .onAdjust(d -> { if (d > 0) spies.increaseMaxSpies(); else spies.decreaseMaxSpies(); repaint(); }));
                 return items;

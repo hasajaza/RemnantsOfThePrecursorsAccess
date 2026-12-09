@@ -530,7 +530,7 @@ public final class AccessibilityManager {
                 StringBuilder sb = new StringBuilder("Available actions. ");
                 for (String a : acts)
                     sb.append(a).append(". ");
-                sb.append("Global: F1 help, F2 screen, F3 repeat, F4 stop, F5 status, F6 actions, F7 selection, F8 details.");
+                sb.append("Global: F1 help, Shift F1 game help pages, F2 screen, F3 repeat, F4 stop, F5 status, F6 actions, F7 selection, F8 details.");
                 sm.force(sb.toString());
                 return true;
             }
@@ -539,6 +539,9 @@ public final class AccessibilityManager {
                 return true;
             case CONTEXT:
                 sm.force(s == null ? "No details." : s.context());
+                return true;
+            case GAME_HELP:
+                openGameHelp();
                 return true;
             case SETTINGS:
                 AccessibilitySettingsMenu.open();
@@ -573,6 +576,22 @@ public final class AccessibilityManager {
             default:
                 return false;
         }
+    }
+    /**
+     * Sends F1 to the game, which opens its help pages on the galaxy map,
+     * colonies, systems, fleets, races, research and ship design screens.
+     * The help is then read by HelpScreen.
+     */
+    private void openGameHelp() {
+        if (rotp.ui.RotPUI.instance().glassPane() instanceof rotp.ui.game.HelpUI) {
+            SpeechManager.instance().force("The game's help is already open. Press Enter for the next page, or Escape to close it.");
+            return;
+        }
+        rotp.ui.access.game.GameKeys.press(KeyEvent.VK_F1);
+        SwingUtilities.invokeLater(() -> {
+            if (!(rotp.ui.RotPUI.instance().glassPane() instanceof rotp.ui.game.HelpUI))
+                SpeechManager.instance().force("The game has no help pages for this screen.");
+        });
     }
     private void openHistory() {
         final List<String> h = SpeechManager.instance().history();

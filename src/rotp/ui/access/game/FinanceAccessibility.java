@@ -99,7 +99,7 @@ public final class FinanceAccessibility {
             .onActivate(FinanceAccessibility::toggleDeveloped)
             .detail(() -> developedLine() + ". When on, colonies that are still growing pay no reserve tax. Space or Enter switches it."));
         items.add(AccessItem.of(FinanceAccessibility::incomeLine));
-        items.add(AccessItem.of(FinanceAccessibility::costsLine));
+        items.add(AccessItem.of(FinanceAccessibility::costsLine).detail(() -> costsLine() + ". " + Fmt.clean(g.text("PLANETS_COSTS_DESC"))));
         return items;
     }
     public static void openTreasuryMenu() {

@@ -140,6 +140,19 @@ public class IntegrationTest {
         check("fleet summary", has(s, "fleet") && has(s, "alien fleet"), String.join(" | ", s));
         s = d.press(KeyEvent.VK_T, true, true);
         check("finance report key", has(s, "Treasury") && has(s, "Reserve tax") && has(s, "Costs"), String.join(" | ", s));
+        // Shift+F1 opens the game's own help pages for the galaxy map
+        s = d.press(KeyEvent.VK_F1, false, true);
+        GameDriver.sleep(500);
+        check("Shift F1 opens the game's help", rotp.ui.RotPUI.instance().glassPane() instanceof rotp.ui.game.HelpUI && has(s, "Game help"), String.join(" | ", s));
+        d.press(KeyEvent.VK_ESCAPE);
+        GameDriver.sleep(400);
+        check("game help closes with Escape", !(rotp.ui.RotPUI.instance().glassPane() instanceof rotp.ui.game.HelpUI), screenName());
+        {
+            // planet effects in the game's words in the system details
+            rotp.model.empires.Empire me1 = GameSession.instance().galaxy().player();
+            String det = rotp.ui.access.game.StarSystemAccessibility.full(GameSession.instance().galaxy().system(me1.capitalSysId()));
+            check("system details read", det.length() > 20, det);
+        }
         d.press(KeyEvent.VK_HOME);
         s = d.press(KeyEvent.VK_ENTER);
         GameDriver.sleep(500);

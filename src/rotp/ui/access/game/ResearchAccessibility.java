@@ -115,7 +115,7 @@ public class ResearchAccessibility extends AccessScreen {
         items.add(AccessItem.of("Equalize all categories").onActivate(() -> {
             ui.equalize();
             speak("Allocations equalized.");
-        }));
+        }).detail(() -> Fmt.clean(g.text("TECH_EMPIRE_BALANCED_DESC"))));
         items.add(AccessItem.of(() -> "Send excess colony spending to research: "
                 + (g.player().divertColonyExcessToResearch() ? "on" : "off"))
             .onToggle(ui::toggleOverflowSpending)
@@ -134,6 +134,20 @@ public class ResearchAccessibility extends AccessScreen {
             }
         }
         return super.handleCommand(c, e);
+    }
+    /** The locked tier after the last one shown, as the research screen draws it (AllocateTechUI.drawUnknownTechTier). */
+    static String nextTierText(TechCategory cat) {
+        int maxQ = cat.maxResearchableQuintile();
+        if (cat.currentTech() == null)
+            maxQ--;
+        String desc;
+        if (cat.currentTech() == null)
+            desc = g.text("TECH_FIRST_TIER_DESC");
+        else if (maxQ < 10)
+            desc = g.text("TECH_NEXT_TIER_DESC");
+        else
+            desc = g.text("TECH_FUTURE_TIER_DESC");
+        return "Next tier, levels " + (5 * maxQ + 1) + " to " + (5 * maxQ + 5) + ": " + Fmt.clean(g.text("TECH_NEXT_TIER_TITLE")) + " " + Fmt.clean(desc);
     }
     /** Technology tree of one category, as shown by the research screen. */
     public static List<Tech> treeTechs(TechCategory cat) {
@@ -187,6 +201,7 @@ public class ResearchAccessibility extends AccessScreen {
             }
             if (items.isEmpty())
                 items.add(AccessItem.of("No technologies available in this category."));
+            items.add(AccessItem.of(() -> nextTierText(cat)));
             return items;
         });
         // start on the tech currently researched

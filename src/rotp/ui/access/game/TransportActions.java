@@ -27,11 +27,15 @@ public final class TransportActions {
     static void say(String s) { SpeechManager.instance().say(s); }
     static Empire pl() { return g.player(); }
 
+    /** Population sent to one of the player's colonies, troops to any other. */
+    static String what(StarSystem dest, int n) {
+        return dest.empire() == pl() ? n + " population" : Fmt.plural(n, "troop");
+    }
     public static void openTransportMenu(GalaxyMapAccessibility map, StarSystem from, boolean unused) {
         Empire p = pl();
         final int max = p.sv.maxTransportsToSend(from.id);
         if (max <= 0) {
-            say("No troops can be sent from " + StarSystemAccessibility.name(from) + ".");
+            say("No population can be sent from " + StarSystemAccessibility.name(from) + ".");
             return;
         }
         final int[] amount = { Math.max(1, max / 2) };
@@ -41,19 +45,19 @@ public final class TransportActions {
                 dests.add(s);
         }
         dests.sort((a, b) -> Float.compare(from.transportTimeTo(a), from.transportTimeTo(b)));
-        AccessMenu m = new AccessMenu("Troop transports from " + StarSystemAccessibility.name(from), () -> {
+        AccessMenu m = new AccessMenu("Transports from " + StarSystemAccessibility.name(from), () -> {
             List<AccessItem> items = new ArrayList<>();
-            items.add(AccessItem.of(() -> "Troops to send: " + amount[0] + " of at most " + max)
+            items.add(AccessItem.of(() -> "Population to send: " + amount[0] + " of at most " + max)
                 .onAdjust(d -> amount[0] = Math.max(1, Math.min(max, amount[0] + d)))
-                .detail(() -> "Left and Right arrows change the number of troops. Sending population lowers the colony's population."));
-            items.add(AccessItem.of("Send all " + max).onActivate(() -> { amount[0] = max; say("Troops to send: " + max); }));
+                .detail(() -> "Left and Right arrows change the number to send. Sent to one of your colonies they add to its population; sent to an enemy colony they fight as troops. " + Fmt.clean(g.text("MAIN_HELP_2G"))));
+            items.add(AccessItem.of("Send all " + max).onActivate(() -> { amount[0] = max; say("Population to send: " + max); }));
             if (dests.isEmpty())
                 items.add(AccessItem.of("No valid destination in range."));
             for (StarSystem s : dests) {
                 items.add(AccessItem.of(() -> "Send to " + StarSystemAccessibility.name(s) + ", " + StarSystemAccessibility.ownership(s)
                         + ", " + Fmt.turns((int) Math.ceil(from.transportTimeTo(s))))
                     .detail(() -> StarSystemAccessibility.full(s))
-                    .onActivate(() -> FleetActions.confirm("Send " + Fmt.plural(amount[0], "troop") + " from "
+                    .onActivate(() -> FleetActions.confirm("Send " + what(s, amount[0]) + " from "
                             + StarSystemAccessibility.name(from) + " to " + StarSystemAccessibility.name(s) + "?", () -> {
                         SystemTransportSprite spr = from.transportSprite();
                         spr.amt(amount[0]);
@@ -61,7 +65,7 @@ public final class TransportActions {
                         p.deployTransport(from);
                         PlanetAccessibility.repaintMap();
                         manager().closeAllMenus();
-                        say("Transport of " + Fmt.plural(amount[0], "troop") + " scheduled to " + StarSystemAccessibility.name(s)
+                        say("Transport of " + what(s, amount[0]) + " scheduled to " + StarSystemAccessibility.name(s)
                                 + ". It launches when the turn ends.");
                     })));
             }
